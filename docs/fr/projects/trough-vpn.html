@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trough-VPN · Armand</title>
+<meta name="description" content="Un VPN hébergé sur un Raspberry Pi à la maison, joignable sans ouvrir de port, avec une app iPhone qui cherche une route qui passe, même sur un réseau censuré.">
+<meta name="color-scheme" content="light dark">
+<link rel="alternate" hreflang="en" href="../../projects/trough-vpn.html">
+<link rel="stylesheet" href="../../style.css?v=2">
+<script src="../../site.js"></script>
+</head>
+<body class="p-vpn">
+<header class="bar"><div class="wide"><a class="me" href="../">Armand</a>
+<nav aria-label="Principal"><a href="../#work">Projets</a><a href="../#tests">Essais</a><a href="../#method">Méthode</a><a href="https://github.com/ArmanS201">GitHub</a><a class="lang" href="../../projects/trough-vpn.html" hreflang="en" lang="en">EN</a></nav></div></header>
+
+<main class="text">
+  <div class="page-head stage bleed">
+    <a class="crumb" href="../#work">Projets</a>
+    <h1>Trough-VPN</h1>
+    <p class="lead">Je voulais simplement tout réunir et faire un VPN qui fonctionne même dans des pays censurés.
+      Un Raspberry Pi à la maison, une app iPhone, et aucun port ouvert sur la box.</p>
+    <p class="hero-stat grad">143<small>Mbit/s</small></p>
+    <p class="hero-cap">dans le tunnel, mesurés sur le Raspberry Pi 3B+.</p>
+    <ul class="facts">
+      <li><b>Serveur</b> Raspberry Pi 3B+</li>
+      <li><b>Client</b> app iPhone</li>
+      <li><b>Avec</b> Claude</li>
+      <li><b>Outils</b> Go, Swift, WireGuard, Tor</li>
+    </ul>
+    <ul class="jump">
+      <li><a href="#why">Pourquoi</a></li>
+      <li><a href="#port">Sans port ouvert</a></li>
+      <li><a href="#ladder">Trouver une sortie</a></li>
+      <li><a href="#slow">La lenteur</a></li>
+      <li><a href="#proof">Preuves</a></li>
+      <li><a href="#back">Avec le recul</a></li>
+    </ul>
+  </div>
+
+  <section id="why">
+    <h2>Pourquoi je l’ai commencé</h2>
+    <p>Au départ, c’était pour quelqu’un de ma famille qui devait partir dans un pays où internet est fortement censuré.
+      Les outils pour contourner la censure existaient, mais ils étaient éparpillés. Je voulais une seule app qui les essaie pour toi.</p>
+    <p>Le serveur, c’est un Raspberry Pi chez moi. Je gère tout moi-même, et ça ne me coûte rien. Comme tous mes projets, il est principalement fait avec Claude.</p>
+  </section>
+
+  <section id="port">
+    <h2>Joindre la maison sans ouvrir de port</h2>
+    <p>Je ne voulais pas ouvrir de port sur ma box. Un port ouvert, c’est une porte où n’importe qui peut frapper, et ça montre que quelque chose écoute.
+      Je voulais que le serveur soit le plus indétectable possible, et sécurisé.</p>
+    <p>Le Pi publie donc un <dfn>service onion</dfn> Tor. Tor est un réseau de relais tenus par des bénévoles. C’est le Pi qui se connecte à Tor et y attend :
+      le téléphone peut le joindre de n’importe où, sans adresse publique ni port ouvert.</p>
+    <p>Une adresse onion est aussi une clé publique. Pour appairer l’iPhone, on scanne un QR code qui contient cette adresse : le téléphone peut vérifier
+      qu’il parle bien à mon Pi et pas à quelqu’un d’autre, sans rien d’autre à croire.</p>
+    <p>Le revers : Tor est lent. L’app ne s’en sert que pour démarrer, puis cherche une route plus rapide.</p>
+  </section>
+
+  <section id="ladder">
+    <h2>Trouver une sortie</h2>
+    <p>Aucun tunnel ne passe partout. Les rapides se bloquent facilement, ceux qui sont durs à bloquer sont lents.
+      L’app essaie donc d’abord les routes rapides, et ne descend dans la liste que si le réseau les bloque.</p>
+
+    <figure class="diagram" id="ladder-demo">
+      <div class="segmented" role="group" aria-label="Situation réseau">
+        <button type="button" data-net="0" aria-pressed="true">Wi-Fi maison</button>
+        <button type="button" data-net="1" aria-pressed="false">Hôtel ou bureau</button>
+        <button type="button" data-net="2" aria-pressed="false">Réseau inspecté</button>
+        <button type="button" data-net="3" aria-pressed="false">Presque tout bloqué</button>
+      </div>
+      <ol class="ladder">
+        <li data-l="0"><span class="lv">0</span><div><span class="name">WireGuard, direct</span><span class="what">Le plus rapide. Du trafic UDP simple.</span></div><span class="state"></span></li>
+        <li data-l="1"><span class="lv">1</span><div><span class="name">WireGuard sur le port TCP 443</span><span class="what">Prend le port du web ; passe le blocage de l’UDP et des ports.</span></div><span class="state"></span></li>
+        <li data-l="2"><span class="lv">2</span><div><span class="name">WireGuard via REALITY</span><span class="what">À qui vient vérifier, le Pi répond comme un vrai grand site.</span></div><span class="state"></span></li>
+        <li data-l="4"><span class="lv">4–7</span><div><span class="name">Tor : relais, ponts, WebTunnel, Snowflake</span><span class="what">Lent, mais fait pour passer quand le reste est bloqué.</span></div><span class="state"></span></li>
+      </ol>
+      <p class="readout" id="ladder-out" aria-live="polite"></p>
+      <figcaption>Simplifié : le niveau 3, un protocole à moi, est laissé de côté (voir Avec le recul). Chaque ligne dit en toutes lettres si elle est bloquée, choisie ou inutile.</figcaption>
+    </figure>
+
+    <details class="deeper">
+      <summary>La liste complète, et les deux modes</summary>
+      <div>
+        <div class="table"><table>
+          <thead><tr><th>Niveau</th><th>Route</th><th>Passe</th><th>Discrète</th></tr></thead>
+          <tbody>
+            <tr><td class="num">0</td><td>WireGuard direct (UDP)</td><td>Réseaux ouverts</td><td>Non</td></tr>
+            <tr><td class="num">1</td><td>WireGuard sur TCP/443</td><td>Blocage de l’UDP ou des ports</td><td>Non</td></tr>
+            <tr><td class="num">2</td><td>WireGuard via REALITY</td><td>Inspection du trafic, et censeurs qui sondent le serveur</td><td>Oui</td></tr>
+            <tr><td class="num">3</td><td>Trough, mon propre protocole</td><td>Chemin direct, point de rendez-vous hors du tunnel</td><td>Pas encore</td></tr>
+            <tr><td class="num">4–7</td><td>Tor : relais publics, ponts obfs4, WebTunnel, Snowflake</td><td>Quand tout le reste est bloqué</td><td>À partir du niveau 5</td></tr>
+          </tbody>
+        </table></div>
+        <p>Les routes Tor viennent du projet Tor. Je les ai intégrées, je ne les ai pas réécrites.</p>
+        <p>L’app a deux modes. <b>Rapide</b> sort chez moi. <b>Anonyme</b> sort par Tor. Un VPN qu’on héberge soi-même peut cacher qu’on utilise un tunnel,
+          mais il ne rend pas anonyme : le trafic sort depuis l’adresse de chez moi.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="slow">
+    <h2>La lenteur qui m’a rendu fou</h2>
+    <p>La première fois que ça a marché, j’étais chez moi, sur un iPhone SE 2 de test. Une page s’est chargée. Très lentement, mais elle s’est chargée, et j’étais vraiment content.</p>
+    <p>Ensuite, je voulais que ce soit rapide, et c’est là que ça m’a énervé. Ça restait lent et je ne comprenais pas pourquoi. J’y ai passé du temps, en cherchant avec Claude.
+      À un moment, on a trouvé : le Pi jetait l’adresse publique de ma box. Hors de chez moi, le téléphone n’avait aucune adresse pour joindre le Pi en direct,
+      donc l’app descendait jusqu’à Tor, trois sauts, lent par nature. WireGuard n’était pas lent. Il n’était jamais atteint.</p>
+    <p>Une fois ça corrigé, j’ai continué d’optimiser jusqu’à ce que ce soit assez rapide. Le tunnel rend maintenant 75 % de la ligne, et ce n’est pas le Pi qui le limite.</p>
+  </section>
+
+  <section id="proof" class="stage bleed">
+    <h2>Preuves</h2>
+    <ul class="proof">
+      <li><b class="big">143 Mbit/s</b>dans le tunnel, sur 191 pour la ligne seule</li>
+      <li><b class="big">0</b>port ouvert sur la box</li>
+      <li><b class="big">Sur l’appareil</b>WireGuard direct et appairage par QR code qui marchent sur un vrai iPhone</li>
+    </ul>
+    <p>Le projet compte 198 commits et 25 fichiers de test en Go. Dans mes notes, chaque vérification dit si elle est prouvée sur le téléphone, prouvée depuis un Mac, ou seulement écrite.</p>
+
+    <h3>Chronologie</h3>
+    <ol class="steps">
+      <li><span class="d">31 juil. 2026</span><div><b>L’architecture d’abord</b><p>Contre quoi se protéger, la liste des routes, l’appairage, et ce que le projet ne fera pas.</p></div></li>
+      <li><span class="d">Août–sept.</span><div><b>Sur du vrai matériel</b><p>WireGuard et DNS sur le Pi, l’app sur l’iPhone, l’appairage par QR code, la première page chargée.</p></div></li>
+      <li><span class="d">12–13 sept.</span><div><b>La cause de la lenteur</b><p>L’adresse publique de la box était jetée par le Pi.</p></div></li>
+      <li><span class="d">22 sept.</span><div><b>143 Mbit/s et REALITY</b><p>Débit du tunnel mesuré ; REALITY qui marche depuis un Mac face au Pi.</p></div></li>
+      <li><span class="d">15 nov.</span><div><b>Revue complète</b><p>Tout ce qui reste à corriger, améliorer et ajouter, mis par écrit.</p></div></li>
+    </ol>
+  </section>
+
+  <section id="back">
+    <h2>Avec le recul</h2>
+    <p>Je suis fier que ça fonctionne. C’est un de mes premiers projets sérieux, avec l’IA et tout court. Ça marche à peu près, et il y a beaucoup à améliorer.</p>
+    <p>Si je recommençais, je ferais plus de recherches avant, je réutiliserais plus ce qui existe déjà, et je le combinerais pour que ça marche dans tous les cas.
+      Et j’éviterais de faire différent juste pour être différent, parce que ce n’est pas en étant différent qu’on sera discret.
+      Si j’ai un protocole qui n’existe nulle part ailleurs, ça se voit. C’est exactement le problème du niveau 3.</p>
+    <p>Je ne l’utilise pas au quotidien. Je l’ai mis de côté : pas assez de temps, beaucoup d’outils font déjà ça, l’utilisation pour laquelle je l’avais fait n’est jamais arrivée,
+      il était moins performant que les autres, et j’ai préféré d’autres projets.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limites</h2>
+    <ul class="plain">
+      <li>Écrit mais pas encore prouvé sur le téléphone : le mode Anonyme par Tor dans l’app, les ponts Tor sur iOS, REALITY sur l’appareil.</li>
+      <li>Pas construit : révoquer un téléphone perdu, mettre à jour le Pi à distance, le chemin de données de mon propre protocole.</li>
+    </ul>
+  </section>
+
+  <nav class="next" aria-label="Projets"><a href="ai4iphone.html">AI4iPhone</a><a href="unported.html">Unported</a></nav>
+</main>
+
+<footer><div class="wide"><p>Code source privé. Mesures et méthodes publiques. <a href="https://github.com/ArmanS201">github.com/ArmanS201</a><br>Me contacter : <a href="mailto:osmose.codons-2d@icloud.com">osmose.codons-2d@icloud.com</a> (adresse masquée par la fonction iCloud « Masquer mon adresse e-mail »)</p></div></footer>
+
+<script src="trough-vpn.js"></script>
+</body>
+</html>

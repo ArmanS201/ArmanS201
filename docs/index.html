@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Armand · Apple platforms and on-device AI</title>
+<meta name="description" content="Local AI engines, iPhone apps, a self-hosted VPN and a game launcher for Mac. Each project explained from the problem to the proof.">
+<meta name="color-scheme" content="light dark">
+<link rel="alternate" hreflang="fr" href="fr/">
+<link rel="stylesheet" href="style.css?v=2">
+<script src="site.js"></script>
+</head>
+<body class="p-all">
+
+<header class="bar">
+  <div class="wide">
+    <a class="me" href="./">Armand</a>
+    <nav aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#tests">Tests</a>
+      <a href="#method">Method</a>
+      <a href="https://github.com/ArmanS201">GitHub</a><a class="lang" href="fr/" hreflang="fr" lang="fr">FR</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wide hero">
+    <span class="kicker grad">Apple platforms and on-device AI</span>
+    <h1 class="split">Big things. Small machines.</h1>
+    <p class="lead">Language models on a laptop, AI on iPhone, Windows games on a Mac, a VPN on a Raspberry Pi.</p>
+    <p class="lead">I think a phone or a computer can hold a lot more intelligence than we get out of it today. I’m Armand, I’m at gymnase (upper secondary school) in maths and physics,
+      in the canton of Vaud, Switzerland, and my projects mostly start from there.</p>
+  </div>
+
+  <section class="numbers-band stage bleed">
+    <div class="wide">
+      <h2>The numbers.</h2>
+      <p class="muted u-mw46ch">Every one measured against a “before”, on the machine it runs on.</p>
+      <div class="giant-grid">
+        <div class="giant p-llm"><div class="n grad">56<small>tok/s</small></div>
+          <p>A 35-billion-parameter model reading a 247,000-token document on one Mac. It started at 15. Same output, checked byte for byte.</p>
+          <span class="who">LLM engines</span></div>
+        <div class="giant p-ai"><div class="n grad">81<small>%</small></div>
+          <p>A model small enough for an iPhone, on maths and logic problems it never saw. Before its training: 10 %.</p>
+          <span class="who">AI4iPhone</span></div>
+        <div class="giant p-fa"><div class="n grad">88<small>%</small></div>
+          <p>Questions about Apple features that get every right answer in the top ten, on questions kept apart from tuning.</p>
+          <span class="who">Feature Availability</span></div>
+        <div class="giant p-gptk"><div class="n grad">8<small>fixes</small></div>
+          <p>In Wine, the engine that runs Windows games on a Mac. Each one solves a problem for every game that has it. It started with a new fix for every game.</p>
+          <span class="who">Unported</span></div>
+      </div>
+      <p class="note u-mt48">A token is the unit a language model reads and writes: a piece of a word, roughly three quarters of a word in English. Tok/s is how many it writes per second.</p>
+    </div>
+  </section>
+
+  <div id="work">
+    <section class="band light-band bleed p-llm">
+      <div class="wide">
+        <div>
+          <span class="kicker grad">LLM engines for Apple silicon</span>
+          <h2>Optimize, don’t modify.</h2>
+          <p>Open models running fast on my Mac, with exactly the same text as the slow version. Qwen 4, Qwen 3.8 and Inkling 2 Mini.</p>
+          <a class="pill" href="projects/llm-engines.html">See how it works</a>
+        </div>
+        <div>
+          <div class="big grad">×3.7</div>
+          <p class="big-cap">faster at 247,000 tokens of context, 15.4 to 56.4 tokens per second.</p>
+          <p class="stack">Metal · MLX · Python</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band stage bleed p-fa">
+      <div class="wide">
+        <div>
+          <span class="kicker grad">Feature Availability</span>
+          <h2>Apple features, country by country, device by device.</h2>
+          <p>Is an Apple feature available in your country, your language, on your devices? An iPhone and iPad app that answers fast and correctly, from Apple’s own pages. In TestFlight.</p>
+          <a class="pill" href="projects/feature-availability.html">See how it works</a>
+        </div>
+        <div>
+          <div class="big grad">230</div>
+          <p class="big-cap">features, across 261 countries and 263 device models, parsed from Apple’s own pages.</p>
+          <p class="stack">SwiftUI · Foundation Models · Core ML</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band light-band bleed p-ai">
+      <div class="wide">
+        <div>
+          <span class="kicker grad">AI4iPhone</span>
+          <h2>Local AI that’s actually useful on iPhone.</h2>
+          <p>At least, that’s what I’m trying. A model small enough for an iPhone, trained to search with tools. Not finished: calculation and logic pass the target, searching is getting close.</p>
+          <a class="pill" href="projects/ai4iphone.html">See how it works</a>
+        </div>
+        <div>
+          <div class="big grad">76 %</div>
+          <p class="big-cap">of investigations answered right on the held-out benchmark, up from 65 %. Target: 80 %.</p>
+          <p class="stack">MLX · Core ML · Swift · Python</p>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="band stage bleed p-gptk">
+      <div class="wide">
+        <div>
+          <span class="kicker grad">Unported</span>
+          <h2>All my games, in one app.</h2>
+          <p>PC, Switch and retro games were scattered across different apps on the Mac. Unported brings them together, with Kolenzorio, on a Wine engine we build and patch. It started as GPTK, a private app, and has been <a href="https://github.com/ArmanS201/Unported-Mac">open source</a> since December 2026.</p>
+          <a class="pill" href="projects/unported.html">See how it works</a>
+        </div>
+        <div>
+          <div class="big grad">8</div>
+          <p class="big-cap">patches in the engine, each with a test program re-run on every build.</p>
+          <p class="stack">SwiftUI · Wine · D3DMetal</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section id="tests">
+    <div class="wide">
+      <h2>Tests.</h2>
+      <p class="muted u-mw46ch">Projects I see as experiments rather than finished work. They work, roughly, and taught me a lot.</p>
+      <div class="projects u-mw560">
+        <a class="project p-vpn" href="projects/trough-vpn.html">
+          <span class="kicker grad">Trough-VPN</span>
+          <span class="q">A VPN at home, with no port opened.</span>
+          <p>A Raspberry Pi and an iPhone app that look for a route that gets through, even on censored networks. One of my first serious projects. I’ve set it aside.</p>
+          <span class="result"><b>143 Mbit/s</b>through the tunnel, on a Raspberry Pi 3B+.</span>
+          <span class="go">See the test</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="method">
+    <div class="wide">
+      <h2>Method.</h2>
+      <p class="muted u-mw52ch">How a project goes, from the first idea to the version I use. My projects are mainly built with Claude: I want to understand how we do it, not every line.</p>
+      <div class="rules">
+        <div><h4>A question first.</h4>
+          <p>I notice something or ask myself a question. For example: models don’t use enough of what the hardware offers, so they should be built around it.</p></div>
+        <div><h4>Look around.</h4>
+          <p>My main inspiration is <a href="https://renaud-dekode.fr">Renaud Dekode</a> and his community. I also look at Reddit, and at what already exists on GitHub.</p></div>
+        <div><h4>Write it down.</h4>
+          <p>The idea and the project go into Freeform before anything else.</p></div>
+        <div><h4>Check the idea.</h4>
+          <p>A brainstorm with Claude, often in a voice conversation, to make sure none of my ideas are wrong.</p></div>
+        <div><h4>Explain the goal.</h4>
+          <p>Then in Claude Code, I explain in detail the end goal, the features I want and the output I expect.</p></div>
+        <div><h4>Iterate and test.</h4>
+          <p>A first version, then I keep going: I test it while I work, check it really suits me, and note what to add.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wide"><p>The source code of these projects is private, except <a href="https://github.com/ArmanS201/Unported-Mac">Unported</a>. Write-ups, measurements and methods are public here. <a href="https://github.com/ArmanS201">github.com/ArmanS201</a><br>Contact: <a href="mailto:osmose.codons-2d@icloud.com">osmose.codons-2d@icloud.com</a> (an iCloud Hide My Email address)</p></div>
+</footer>
+</body>
+</html>

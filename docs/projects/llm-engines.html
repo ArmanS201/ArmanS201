@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM engines for Apple silicon · Armand</title>
+<meta name="description" content="Making open language models run fast on one Mac, without changing a word of what they write. Qwen 4, Qwen 3.8 and Inkling 2 Mini.">
+<meta name="color-scheme" content="light dark">
+<link rel="alternate" hreflang="fr" href="../fr/projects/llm-engines.html">
+<link rel="stylesheet" href="../style.css?v=2">
+<script src="../site.js"></script>
+</head>
+<body class="p-llm">
+<header class="bar"><div class="wide"><a class="me" href="../">Armand</a>
+<nav aria-label="Main"><a href="../#work">Work</a><a href="../#tests">Tests</a><a href="../#method">Method</a><a href="https://github.com/ArmanS201">GitHub</a><a class="lang" href="../fr/projects/llm-engines.html" hreflang="fr" lang="fr">FR</a></nav></div></header>
+
+<main class="text">
+  <div class="page-head stage bleed">
+    <a class="crumb" href="../#work">Work</a>
+    <h1>LLM engines for Apple silicon</h1>
+    <p class="lead">I think a phone or a computer can hold a lot more intelligence than what we do with it today.
+      So I started making open models run fast on my Mac, without changing what they write.</p>
+    <p class="hero-stat grad">×3.7</p>
+    <p class="hero-cap">faster for Qwen 4 with 247,000 tokens of context: 15.4 to 56.4 tokens per second, same text.</p>
+    <ul class="facts">
+      <li><b>Machine</b> one Mac, M5 Pro, 64 GB</li>
+      <li><b>Models</b> Qwen 4 35B, Qwen 3.8 27B, Inkling 2 Mini</li>
+      <li><b>Built with</b> Claude</li>
+      <li><b>Stack</b> MLX, Metal, Python</li>
+    </ul>
+    <ul class="jump">
+      <li><a href="#why">Why</a></li>
+      <li><a href="#how">How I work</a></li>
+      <li><a href="#same">Same text</a></li>
+      <li><a href="#qwen4">Qwen 4</a></li>
+      <li><a href="#proof">Proof</a></li>
+      <li><a href="#qwen38">Qwen 3.8</a></li>
+      <li><a href="#inkling">Inkling 2 Mini</a></li>
+      <li><a href="#back">Looking back</a></li>
+    </ul>
+  </div>
+
+  <section id="why">
+    <h2>Why I started</h2>
+    <p>I started by downloading a small Qwen model. It worked fine, but it was a bit dumb. At the time, <a href="https://renaud-dekode.fr">Renaud Dekode</a> was talking about it,
+      and in his community we were discussing optimizing a model with Claude’s help. So I wanted to try. I asked Claude whether we could optimize one, it explained what was doable and how, and that’s how it began.</p>
+    <p>Then Inkling 2 Mini came out. I found it really interesting: it gets more intelligence out of each joule than the other models, because it runs each token
+      three times through the middle of its layers to think. I thought that was crazy, so I optimized it too.</p>
+    <p>Most recently, Qwen 4 came out, said to hold up against much bigger models, around 150 billion parameters. I had to run it on my machine. But it was slow,
+      and at a decent speed I can use it for a lot more.</p>
+    <p>What I use them for: my own harness, so I depend less on Claude, and above all less on Claude Code.</p>
+  </section>
+
+  <section id="how">
+    <h2>How I work</h2>
+    <p>All my projects are mainly built with Claude, and this one too: Claude writes most of the code and runs the measurements. I can’t say I did it all myself.</p>
+    <p>What I care about is understanding what we’re doing. Not every line of code, but how it works, and thinking through my idea.
+      To me, knowing how to code matters less than knowing what you want to build, and what can actually be done.</p>
+  </section>
+
+  <section id="same">
+    <h2>One rule: the same text</h2>
+    <p>I don’t want the quality to drop or the model to change. I want it as close as possible to what it would have written without optimization.
+      I want to optimize it, not modify it.</p>
+    <p>That’s harder than it sounds. A computer doesn’t add decimal numbers exactly: each addition rounds a little, and adding the same numbers in a different order
+      can change the last digit. In a language model, that digit can be enough to tip the choice between two words, and from there the text goes its own way.
+      So every faster version has to add things up in exactly the same order as the original, and every output is compared byte for byte with the slow version.</p>
+  </section>
+
+  <section id="qwen4">
+    <h2>Qwen 4 35B: long documents</h2>
+    <p>A model writes one <dfn>token</dfn> at a time (a piece of a word). To pick each one, it looks back at what it has read, kept in memory as the <dfn>KV cache</dfn>.
+      So the more it has read, the slower it writes. On a short question, Qwen 4 wrote about <b>55 tokens per second</b>. After reading a 247,000-token codebase, it dropped to <b>28.5</b>.
+      And with “guessing ahead” on, which is supposed to speed things up, it fell to <b>15.4</b>.</p>
+
+    <h3>Reading only what matters</h3>
+    <p>Qwen 4 is designed not to re-read everything. In its long-range layers, each new token quickly scores the whole document in blocks of 4 tokens,
+      then only reads the best 512 blocks in detail, a bit like checking a book’s index instead of re-reading the book.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 640 210" role="img" aria-labelledby="blk-t">
+        <title id="blk-t">A new token scores every block of the document, then reads only the highest-scoring blocks.</title>
+        <text x="0" y="18" font-size="14" font-weight="600">Everything read so far, in blocks of 4 tokens</text>
+        <g id="blocks"></g>
+        <rect x="250" y="150" width="140" height="40" rx="10" class="hl"/>
+        <text x="320" y="175" font-size="14" text-anchor="middle" font-weight="600">New token</text>
+        <text x="0" y="205" font-size="12" class="t2">Highlighted: the blocks it reads in detail. Grey: scored, then left alone.</text>
+      </svg>
+      <figcaption>Scoring every block still costs a little more as the document grows. Reading in detail does not.</figcaption>
+    </figure>
+
+    <p>In theory, speed should barely drop with length. In the measurements, it kept dropping. We looked for what still grew with the document and found three things:</p>
+    <ol class="plain">
+      <li><b>Every block was still loaded.</b> The skipped blocks weren’t used in the maths, but they were still pulled from memory, and on a Mac moving data is what costs.
+        We wrote a <dfn>Metal kernel</dfn> (a small program that runs on the graphics chip) that only fetches the chosen blocks.</li>
+      <li><b>The index was rebuilt at every token.</b> All the scores were converted and copied for each new token. They now live in buffers that grow in place.</li>
+      <li><b>Checking guesses copied the whole memory.</b> See below.</li>
+    </ol>
+
+    <figure class="diagram" id="speed">
+      <div class="control">
+        <label for="ctx">Document already read: <output id="ctx-out">247k tokens</output></label>
+        <input type="range" id="ctx" min="0" max="5" step="1" value="5" aria-describedby="ctx-hint">
+      </div>
+      <div class="bars" aria-live="polite">
+        <div class="row"><span>Before, plain</span><div class="track"><div class="fill" data-k="b0"></div></div><span class="v" data-v="b0"></span></div>
+        <div class="row"><span>After, plain</span><div class="track"><div class="fill after" data-k="a0"></div></div><span class="v" data-v="a0"></span></div>
+        <div class="row"><span>Before, guessing ahead</span><div class="track"><div class="fill" data-k="b1"></div></div><span class="v" data-v="b1"></span></div>
+        <div class="row"><span>After, guessing ahead</span><div class="track"><div class="fill after" data-k="a1"></div></div><span class="v" data-v="a1"></span></div>
+      </div>
+      <figcaption id="ctx-hint">Tokens per second written, Qwen 4 35B, code prompt, one run per value. Move the slider to change the length of the document. Grey bars are before, blue bars after.</figcaption>
+    </figure>
+
+    <h3>Guessing ahead</h3>
+    <p><dfn>Speculative decoding</dfn>: a small guesser built into the model (<dfn>MTP</dfn>) proposes a few tokens, and the big model checks them all in one pass,
+      keeping the ones it would have written itself. Three right guesses cost about one pass, and the text is still the big model’s.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 640 190" role="img" aria-labelledby="spec-t">
+        <title id="spec-t">The guesser proposes four tokens, the big model checks them in one pass, keeps three and writes its own fourth.</title>
+        <text x="0" y="18" font-size="14" font-weight="600">1. The guesser proposes</text>
+        <g font-size="14">
+          <rect x="0" y="30" width="110" height="36" rx="8" class="box"/><text x="55" y="53" text-anchor="middle">return</text>
+          <rect x="120" y="30" width="110" height="36" rx="8" class="box"/><text x="175" y="53" text-anchor="middle">total</text>
+          <rect x="240" y="30" width="110" height="36" rx="8" class="box"/><text x="295" y="53" text-anchor="middle">/</text>
+          <rect x="360" y="30" width="110" height="36" rx="8" class="box"/><text x="415" y="53" text-anchor="middle">len</text>
+        </g>
+        <text x="0" y="100" font-size="14" font-weight="600">2. The big model checks all four in one pass</text>
+        <g font-size="14">
+          <rect x="0" y="112" width="110" height="36" rx="8" class="hl"/><text x="55" y="135" text-anchor="middle">return ✓</text>
+          <rect x="120" y="112" width="110" height="36" rx="8" class="hl"/><text x="175" y="135" text-anchor="middle">total ✓</text>
+          <rect x="240" y="112" width="110" height="36" rx="8" class="hl"/><text x="295" y="135" text-anchor="middle">/ ✓</text>
+          <rect x="360" y="112" width="110" height="36" rx="8" class="off"/><text x="415" y="135" text-anchor="middle" class="t2">len ✗</text>
+          <text x="490" y="135" font-size="14">writes “count”</text>
+        </g>
+        <text x="0" y="180" font-size="12" class="t2">Four tokens for about the price of one pass.</text>
+      </svg>
+      <figcaption>Illustrative example. The ✓ and ✗ marks are what decide; colour only repeats them.</figcaption>
+    </figure>
+
+    <p>On long documents it made things slower, and here is why. <dfn>MLX</dfn>, Apple’s machine-learning library, records operations first and computes them later.
+      While checking guesses, the code still held the memory while the next token was being written into it, so MLX quietly copied all of it:
+      <b>256 MB per layer at 124k tokens</b>, at every check. We now write all the checked tokens first, then compute, and nothing needs copying.</p>
+
+    <details class="deeper">
+      <summary>How the text stays identical</summary>
+      <div>
+        <p>Before any speed work, guessing had to be exact at all: with stock mlx-vlm, the text with guessing drifted away from the text without it after 2,532 tokens.
+          The cause was a race in the first attention layer. We fixed that first.</p>
+        <p>Our kernel reads fewer blocks, so it has to add in exactly MLX’s order. MLX splits long attention into partial sums: 128 up to 8,192 keys, then 256, 512 and 1,024.
+          We found each boundary by testing lengths, and reproduced the same split.</p>
+        <p>Checks: the kernel against MLX on 18 lengths with 3 random inputs each, <b>0 differing values</b>. The fused kernels, <b>0 differing values out of 108 million</b>.
+          At startup the kernel tests itself against MLX and switches itself off if a future version computes differently.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="proof" class="stage bleed">
+    <h2>Proof</h2>
+    <ul class="proof">
+      <li><b class="big">28.5 → 44.0</b>tokens/s at 247k, plain decoding</li>
+      <li><b class="big">15.4 → 56.4</b>tokens/s at 247k, guessing ahead</li>
+      <li><b class="big">Identical</b>every “after” output compared byte for byte with the reference, up to 247k</li>
+    </ul>
+    <div class="table">
+      <table>
+        <thead><tr><th>Document read</th><th class="num">Plain, before</th><th class="num">Plain, after</th><th class="num">Guessing, before</th><th class="num">Guessing, after</th></tr></thead>
+        <tbody>
+          <tr><td>47 tokens</td><td class="num">54.7</td><td class="num">unchanged</td><td class="num">79–87</td><td class="num">84.2</td></tr>
+          <tr><td>15k</td><td class="num">48.2</td><td class="num">50.0</td><td class="num">61.5</td><td class="num">72.1</td></tr>
+          <tr><td>31k</td><td class="num">46.6</td><td class="num">49.3</td><td class="num">52.8</td><td class="num">72.9</td></tr>
+          <tr><td>62k</td><td class="num">42.4</td><td class="num">48.1</td><td class="num">37.4</td><td class="num">67.2</td></tr>
+          <tr><td>124k</td><td class="num">36.3</td><td class="num">45.1</td><td class="num">25.6</td><td class="num">61.7</td></tr>
+          <tr class="key"><td>247k</td><td class="num">28.5</td><td class="num">44.0</td><td class="num">15.4</td><td class="num">56.4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Qwen 4 35B, tokens per second written, code prompt, up to 300 tokens generated, one run per cell. Source: measurement report <code>docs/07-attention-long-contexte.md</code>, 6 December 2026. Starting point (stock mlx-vlm 0.8.3): <code>docs/01-mesures.md</code>.</p>
+
+    <h3>Timeline</h3>
+    <ol class="steps">
+      <li><span class="d">Oct 2026</span><div><b>Qwen 3.8 27B</b><p>Compressed memory, 2.6 to 5.2 times faster than LM Studio.</p></div></li>
+      <li><span class="d">24 Nov</span><div><b>Inkling 2 Mini</b><p>Three conversations in parallel, close to the machine’s physical limit.</p></div></li>
+      <li><span class="d">5 Dec</span><div><b>Qwen 4: exact first</b><p>Guessing changed the text past 2,532 tokens. Fixed before any speed work.</p></div></li>
+      <li><span class="d">6 Dec</span><div><b>Qwen 4: long documents</b><p>The three costs that grew with length removed. 247k: 15.4 to 56.4 tokens/s.</p></div></li>
+    </ol>
+  </section>
+
+  <section id="qwen38">
+    <h2>Qwen 3.8 27B: fast, but too talkative</h2>
+    <p>Compared with LM Studio on the same model and prompts: <b>2.6 to 5.2 times faster</b> from 8k to 128k tokens, and about <b>510k tokens in 40 GB</b>,
+      where LM Studio filled the Mac’s 64 GB around 256k. The trick is to store the memory with fewer bits (8 per number for keys, 4 for values), after mixing the numbers
+      so a few extreme values don’t ruin the rounding. Unlike Qwen 4, this one isn’t exactly identical, so quality has to be measured.</p>
+    <p>That’s where I got the most annoyed. The engine was done, much faster, and the model was still slow to answer. It thought way too much, and I couldn’t fix it.
+      In the end I realized the problem was the model itself: it’s very verbose. I had optimized a model I found unusable.</p>
+
+    <details class="deeper">
+      <summary>Measurements and details</summary>
+      <div>
+        <div class="table"><table>
+          <thead><tr><th>Context</th><th class="num">LM Studio</th><th class="num">My engine (code / prose)</th><th class="num">Memory</th></tr></thead>
+          <tbody>
+            <tr><td>8k</td><td class="num">17.5</td><td class="num">44.9 / 59.9</td><td class="num">18.8 GB</td></tr>
+            <tr><td>32k</td><td class="num">15.6</td><td class="num">47.3 / 50.0</td><td class="num">19.5 GB</td></tr>
+            <tr><td>64k</td><td class="num">13.8</td><td class="num">70.7 / 52.6</td><td class="num">20.4 GB</td></tr>
+            <tr><td>128k</td><td class="num">11.3</td><td class="num">58.7 / 43.6</td><td class="num">23.2 GB</td></tr>
+            <tr><td>256k</td><td class="num">stopped, 7 % memory left</td><td class="num">24.7 / 40.0</td><td class="num">28.8 GB</td></tr>
+            <tr><td>510k</td><td class="num">beyond its limit</td><td class="num">34.9 / 27.2</td><td class="num">40.1 GB</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">Tokens per second. Source: <code>LISEZMOI.md</code> and <code>docs/07-mesures.md</code>, October 2026.</p>
+        <ul class="plain">
+          <li>The memory compression is TurboQuant: a fixed rotation (Hadamard transform) before rounding.</li>
+          <li>Metal kernels for the M5’s matrix units. Checking 5 guessed tokens: 12.9 ms with stock MLX, 3.4 ms with our kernel, 1.9 ms on the compressed cache.</li>
+          <li>21 patches applied in memory to mlx-vlm 0.7.8, no library file modified. One fixed a leak that kept every request’s memory alive (18, then 45 GB in one session).</li>
+          <li>Retired in December 2026 for Qwen 4.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <section id="inkling">
+    <h2>Inkling 2 Mini: three conversations at once</h2>
+    <p>Three conversations in parallel (one main, two sub-agents), up to 524k tokens each. Rewriting code at 64k tokens: <b>63 tokens/s</b>.
+      Three agents at 256k each fit in <b>37.2 GB</b>. Three facts hidden at 10, 50 and 90 % of a 500k-token document: found 3 out of 3.</p>
+    <p>Here we computed the limit before optimizing. Each token means reading 2 GB of weights, and the Mac’s memory moves about 280 GB/s,
+      so with three agents the ceiling is around 25 tokens/s each in prose. We measured close to it, so we stopped there.</p>
+
+    <details class="deeper">
+      <summary>Measurements and details</summary>
+      <div>
+        <div class="table"><table>
+          <thead><tr><th>Full-attention pass at 256k</th><th class="num">8-bit cache, old kernel</th><th class="num">Compressed cache, new kernel</th></tr></thead>
+          <tbody>
+            <tr><td>1 token</td><td class="num">2.9 ms</td><td class="num">2.4 ms</td></tr>
+            <tr><td>4 checked tokens</td><td class="num">9.1 ms</td><td class="num">2.7 ms</td></tr>
+            <tr><td>8 checked tokens</td><td class="num">17.4 ms</td><td class="num">3.8 ms</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">Source: <code>docs/02-resultats.md</code>, 24 November 2026. Quality checked against the official full-precision model (KL divergence). LM Studio comparison: 23 to 26 tokens/s, measured up to 44k on other texts.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="back">
+    <h2>Looking back</h2>
+    <p>I didn’t really have a moment where I thought “that’s it, it works”. But it’s much more optimized now, and we use far more of what the machine can actually do. That’s cool.</p>
+    <p>I wouldn’t change much. The project went straight to the task from the start.</p>
+    <p>What I still have to check: that Qwen 4 doesn’t fall into the same trap as Qwen 3.8, and doesn’t burn thinking tokens for nothing. I want it efficient, above all.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul class="plain">
+      <li>Most cells are a single run. The GPU was sometimes shared during measurements, which the reports note (2 to 4 tokens/s of noise).</li>
+      <li>Long prompts are partly synthetic: they measure reading speed, not understanding.</li>
+      <li>Qwen 4: 512k tokens not re-measured after the latest changes. The same speed-ups through the HTTP server are written but not measured yet.</li>
+      <li>Qwen 4 memory at 247k: 49 GB with the n-gram lookup table in RAM, 36 GB with it on SSD.</li>
+    </ul>
+  </section>
+
+  <nav class="next" aria-label="Projects"><a href="../">All work</a><a href="feature-availability.html">Feature Availability</a></nav>
+</main>
+
+<footer><div class="wide"><p>Source code private. Measurements and methods public. <a href="https://github.com/ArmanS201">github.com/ArmanS201</a><br>Contact: <a href="mailto:osmose.codons-2d@icloud.com">osmose.codons-2d@icloud.com</a> (an iCloud Hide My Email address)</p></div></footer>
+
+<script src="llm-engines.js"></script>
+</body>
+</html>

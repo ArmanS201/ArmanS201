@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI4iPhone · Armand</title>
+<meta name="description" content="Un petit modèle qui sait peu, raisonne bien et cherche le reste avec des outils, sur un iPhone. Mesures sur un iPhone 16, et un petit modèle entraîné à chercher.">
+<meta name="color-scheme" content="light dark">
+<link rel="alternate" hreflang="en" href="../../projects/ai4iphone.html">
+<link rel="stylesheet" href="../../style.css?v=2">
+<script src="../../site.js"></script>
+</head>
+<body class="p-ai">
+<header class="bar"><div class="wide"><a class="me" href="../">Armand</a>
+<nav aria-label="Principal"><a href="../#work">Projets</a><a href="../#tests">Essais</a><a href="../#method">Méthode</a><a href="https://github.com/ArmanS201">GitHub</a><a class="lang" href="../../projects/ai4iphone.html" hreflang="en" lang="en">EN</a></nav></div></header>
+
+<main class="text">
+  <div class="page-head stage bleed">
+    <a class="crumb" href="../#work">Projets</a>
+    <h1>AI4iPhone</h1>
+    <p class="lead">Je suis toujours à la recherche de moyens d’exploiter la puissance des iPhone et des petits appareils pour l’IA.
+      Mon pari : un modèle qui sait peu de choses, raisonne bien, et cherche le reste avec des outils.</p>
+    <p class="hero-stat grad">81<small>%</small></p>
+    <p class="hero-cap">sur des problèmes de calcul et de logique jamais vus par le modèle. L’objectif était 80 %.</p>
+    <ul class="facts">
+      <li><b>Cible</b> iPhone 16</li>
+      <li><b>Modèle</b> Qwen3.5 2B, entraîné, 1,5 Go en 6 bits</li>
+      <li><b>Statut</b> pas fini, étape 2 sur 4</li>
+      <li><b>Avec</b> Claude</li>
+      <li><b>Outils</b> MLX, Core ML, Swift, Python</li>
+    </ul>
+    <ul class="jump">
+      <li><a href="#bet">Le pari</a></li>
+      <li><a href="#measure">Étape 1 : mesurer</a></li>
+      <li><a href="#train">Étape 2 : entraîner</a></li>
+      <li><a href="#stuck">Bloqué, puis débloqué</a></li>
+      <li><a href="#proof">Preuves</a></li>
+      <li><a href="#back">Avec le recul</a></li>
+    </ul>
+  </div>
+
+  <section id="bet">
+    <h2>Le pari : raisonner plutôt que mémoriser</h2>
+    <p>C’est la même idée que mes autres projets : on peut tirer beaucoup plus d’intelligence d’un téléphone. Et ce pari, c’est le mien, pas celui de Claude. J’y crois toujours.</p>
+    <p>Les gros modèles savent beaucoup de choses parce qu’ils sont gros : les faits sont stockés dans leurs milliards de <dfn>paramètres</dfn> (les nombres appris pendant l’entraînement).
+      Ici, je vise de petits modèles, assez petits pour tourner vite sur un téléphone. J’ai commencé sous le milliard de paramètres ; en décembre, je suis passé à un modèle de 2B, 1,5 Go une fois compressé. Un modèle de cette taille ne peut toujours pas retenir le monde.</p>
+    <p>Il n’en a peut-être pas besoin. S’il sait raisonner étape par étape et utiliser des outils (chercher, lire une page, calculer, convertir des unités, exécuter du code),
+      les faits peuvent vivre en dehors du modèle. Le code de l’app qui fait tourner ces outils et rend les résultats, c’est le <dfn>harnais</dfn>.</p>
+    <p>Le but n’est pas un score. C’est un modèle qui sait chercher et qui est réellement utile sur iPhone. Le projet a quatre étapes,
+      chacune avec une définition de « fini » écrite : mesurer ce que le téléphone peut faire tourner, améliorer un modèle ouvert par l’entraînement,
+      construire l’app et son harnais, puis essayer de battre ce modèle avec le mien.</p>
+  </section>
+
+  <section id="measure">
+    <h2>Étape 1 : ce qu’un iPhone 16 peut vraiment faire tourner</h2>
+    <p>Un iPhone a deux endroits où faire tourner un modèle : le <dfn>Neural Engine</dfn>, une puce faite pour l’apprentissage automatique, via Core ML ;
+      et le <dfn>GPU</dfn>, la puce graphique, via MLX. On a construit une app de mesure et fait tourner le même modèle, Qwen3 0.6B, sur les deux.</p>
+    <figure class="diagram">
+      <div class="bars">
+        <div class="row"><span>Neural Engine, 2k</span><div class="track"><div class="fill u-w317"></div></div><span class="v">29,8</span></div>
+        <div class="row"><span>Neural Engine, 8k</span><div class="track"><div class="fill u-w78"></div></div><span class="v">7,3</span></div>
+        <div class="row"><span>GPU, 2k</span><div class="track"><div class="fill after u-w100"></div></div><span class="v">94,1</span></div>
+        <div class="row"><span>GPU, 8k</span><div class="track"><div class="fill after u-w986"></div></div><span class="v">92,8</span></div>
+      </div>
+      <figcaption>Tokens écrits par seconde, par puce et taille de contexte (2k ou 8k tokens). iPhone 16, iOS 27.3, build Release, 128 tokens générés après une requête de 256 tokens.</figcaption>
+    </figure>
+    <p><b>Décision :</b> le GPU. Il écrit de 3 à 12 fois plus vite, se charge en moins d’une demi-seconde au lieu de 44 secondes la première fois,
+      et utilise moins de mémoire à toutes les tailles de contexte.</p>
+    <details class="deeper">
+      <summary>Toutes les mesures</summary>
+      <div>
+        <div class="table"><table>
+          <thead><tr><th>Configuration</th><th class="num">Chargement, 1er / 2e</th><th class="num">Mémoire max.</th><th class="num">Tokens/s</th></tr></thead>
+          <tbody>
+            <tr><td>Neural Engine (Core ML, 6 bits), 2k</td><td class="num">44,1 s / 0,82 s</td><td class="num">1 392 Mo</td><td class="num">29,8</td></tr>
+            <tr><td>Neural Engine (Core ML, 6 bits), 8k</td><td class="num">52,7 s / 0,83 s</td><td class="num">2 160 Mo</td><td class="num">7,3</td></tr>
+            <tr><td>GPU (MLX, 4 bits), 2k</td><td class="num">0,37 s / 0,27 s</td><td class="num">932 Mo</td><td class="num">94,1</td></tr>
+            <tr><td>GPU (MLX, 4 bits), 8k</td><td class="num">0,39 s / 0,37 s</td><td class="num">1 789 Mo</td><td class="num">92,8</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">L’app a aussi mesuré la vitesse de lecture de la requête et fait un test d’endurance thermique. Source : <code>results/2026-11-15-mesures.md</code>, avec le JSON brut de chaque mesure à côté. Un seul modèle mesuré, par choix.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="train">
+    <h2>Étape 2 : apprendre à un petit modèle à utiliser des outils</h2>
+    <p>Le premier élève, c’était Qwen3.5 0.8B. Un modèle de 35B, le professeur, a résolu des milliers de problèmes avec les outils, et son travail a été enregistré sous forme de
+      <dfn>traces</dfn> : le raisonnement, chaque appel d’outil, chaque résultat, la réponse. L’élève a ensuite été <dfn>affiné</dfn> sur 9 220 de ces traces,
+      c’est-à-dire que ses paramètres ont été ajustés jusqu’à ce qu’il écrive le même genre de trace tout seul.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 640 230" role="img" aria-labelledby="loop-t">
+        <title id="loop-t">La boucle : le modèle lit la question, réfléchit, appelle un outil, le harnais l’exécute et rend le résultat, puis le modèle appelle un autre outil ou répond.</title>
+        <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="t2"/></marker></defs>
+        <rect x="0" y="80" width="130" height="60" rx="12" class="box"/>
+        <text x="65" y="115" font-size="15" text-anchor="middle" font-weight="600">Question</text>
+        <path d="M134 110 H176" class="line" marker-end="url(#ar2)"/>
+        <rect x="180" y="80" width="150" height="60" rx="12" class="hl"/>
+        <text x="255" y="106" font-size="15" text-anchor="middle" font-weight="600">Le modèle réfléchit</text>
+        <text x="255" y="126" font-size="12" text-anchor="middle" class="t2">petit, sur le téléphone</text>
+        <path d="M290 76 C 330 20, 420 20, 455 70" class="line" marker-end="url(#ar2)"/>
+        <text x="372" y="22" font-size="13" text-anchor="middle">appel d’outil</text>
+        <rect x="400" y="80" width="150" height="60" rx="12" class="box"/>
+        <text x="475" y="106" font-size="15" text-anchor="middle" font-weight="600">Harnais</text>
+        <text x="475" y="126" font-size="12" text-anchor="middle" class="t2">chercher, lire, calculer</text>
+        <path d="M455 144 C 420 200, 330 200, 290 146" class="line" marker-end="url(#ar2)"/>
+        <text x="372" y="210" font-size="13" text-anchor="middle">résultat</text>
+        <path d="M255 144 V176" class="line" marker-end="url(#ar2)"/>
+        <text x="255" y="196" font-size="15" text-anchor="middle" font-weight="600">Réponse</text>
+        <text x="0" y="226" font-size="12" class="t2">La boucle peut tourner plusieurs fois ; elle est limitée à un nombre de tours fixé.</text>
+      </svg>
+      <figcaption>Ce que le modèle apprend, ce ne sont pas des faits, c’est cette boucle, dans le format d’outils exact que la future app utilisera.</figcaption>
+    </figure>
+
+    <p>Deux familles de problèmes sont notées : calcul et logique, et enquêtes dans une collection de documents figée, pour que les résultats ne bougent pas quand le web change.
+      Les règles ont été écrites avant l’entraînement : une étape n’est gardée que si les deux familles gagnent au moins 15 points, et si le modèle ne perd pas plus de 3 points sur GSM8K,
+      un test de maths standard qui sert à vérifier que rien n’est cassé. Le premier entraînement a passé les deux. Et la définition de « fini » de cette étape : 80 % dans chaque famille, sur un banc que le modèle n’a jamais vu à l’entraînement.</p>
+
+    <details class="deeper">
+      <summary>Le bug des 324 Go</summary>
+      <div>
+        <p>Le premier entraînement est mort. Au pas 600, la mémoire avait atteint 324 Go : la bibliothèque d’entraînement compilait un graphe de calcul par
+          longueur d’exemple et les gardait tous. Désactiver la compilation a réglé la fuite et accéléré les pas : 6,2 s par pas,
+          22,5 Go au maximum, 23 h 40 pour tout l’entraînement.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="stuck">
+    <h2>Bloqué, puis débloqué</h2>
+    <p>Le pire : après plus de quatre essais, toujours pas d’amélioration ni de solution pour que le modèle réfléchisse et cherche mieux. C’est la partie entraînement, et c’est là que j’ai bloqué.</p>
+    <p>Après le premier entraînement, on a essayé l’apprentissage par renforcement (<dfn>GRPO</dfn> : le modèle tente plusieurs réponses, et celles dont on peut vérifier qu’elles sont justes sont renforcées),
+      puis plusieurs variantes. Aucune n’a donné de gain net. L’une a même rendu le modèle bien pire.</p>
+    <p>Ça commence à se régler, grâce à Fable 5.2. L’essai qui a marché : l’élève joue un problème, et quand il se trompe, le professeur reprend
+      là où en est l’élève et termine. Jusque-là, l’élève n’avait vu le professeur partir que d’un début propre. Il n’avait jamais vu comment sortir
+      d’une situation où il s’était mis tout seul. Sur les enquêtes, il est passé de <b>22,8 à 47,2</b> bonnes réponses sur 100, sans perte en calcul.</p>
+    <p>Puis le plafond. Sur le banc mis de côté, le 0,8B restait autour de 50 % dans les deux familles, loin de 80, et un modèle de 4B sans aucun entraînement faisait déjà mieux.
+      L’élève a donc changé : Qwen3.5 2B, entraîné sur le même genre de traces. Compressé en 6 bits (1,5 Go), il garde son score de pleine précision ; en 4 bits, il perd 14 à 16 points, donc le 4 bits est écarté.</p>
+    <p>Le calcul et la logique passent maintenant l’objectif : <b>81 %</b>. Les enquêtes atteignent 65 %, et <b>76 %</b> quand la recherche classe les passages autrement et que le modèle a 20 tours au lieu de 12,
+      un réglage pas encore adopté par défaut.</p>
+    <p>C’est encore en progression : il manque 4 points aux enquêtes, et le 2B n’a pas encore tourné sur le téléphone.</p>
+  </section>
+
+  <section id="proof" class="stage bleed">
+    <h2>Preuves</h2>
+    <ul class="proof">
+      <li><b class="big">81 %</b>calcul et logique, modèle de 2B en 6 bits, banc mis de côté (objectif 80)</li>
+      <li><b class="big">65 → 76 %</b>enquêtes, banc mis de côté, avec le nouveau réglage de recherche</li>
+      <li><b class="big">22,8 → 47,2</b>enquêtes réussies sur 100, avec la reprise par le professeur</li>
+    </ul>
+    <h3>Premier entraînement, banc mis de côté</h3>
+    <div class="table"><table>
+      <thead><tr><th>200 questions jamais vues à l’entraînement</th><th class="num">Original</th><th class="num">Affiné</th></tr></thead>
+      <tbody>
+        <tr><td>Calcul et logique (strict)</td><td class="num">5 %</td><td class="num">39 %</td></tr>
+        <tr><td>Enquête dans la collection (strict)</td><td class="num">0 %</td><td class="num">17 %</td></tr>
+        <tr><td>Appels d’outils bien formés</td><td class="num">11,5 %</td><td class="num">91,0 %</td></tr>
+        <tr><td>Enquêtes qui ouvrent une page</td><td class="num">0 / 100</td><td class="num">67 / 100</td></tr>
+        <tr><td>GSM8K, sans raisonnement (1 319 questions)</td><td class="num">32,9 %</td><td class="num">32,7 %</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Questions gagnées / perdues : 36 / 2 en calcul, 17 / 0 en enquête. Réponses recalculées en Python ; recouvrement avec les données d’entraînement vérifié (13-grammes). Source : <code>results/2026-11-22-boost-sft.md</code>.</p>
+    <p class="note">Reprise par le professeur, 4 décembre 2026 : sur un jeu de validation séparé de 200 tâches (100 par famille), 4 passes chacune, comparé tâche par tâche avec l’élève précédent.
+      Enquête 22,8 → 47,2 (+24,5 ± 3,2), calcul 53,5 → 52,5 (pas de perte au-delà de 3). Un second tour avec la même méthode n’a rien donné de net et a été abandonné.
+      Pas encore rejoué sur le banc mis de côté ni sur GSM8K.</p>
+
+    <h3>L’élève de 2B, banc mis de côté</h3>
+    <div class="table"><table>
+      <thead><tr><th>Les mêmes 200 questions, notation stricte</th><th class="num">Calcul et logique</th><th class="num">Enquête</th></tr></thead>
+      <tbody>
+        <tr><td>Non entraîné, 4 bits (1 passe)</td><td class="num">10 %</td><td class="num">0 %</td></tr>
+        <tr><td>Entraîné, pleine précision (1 passe)</td><td class="num">82 %</td><td class="num">67 %</td></tr>
+        <tr><td>Entraîné, 8 bits, 1,9 Go (1 passe)</td><td class="num">83 %</td><td class="num">62 %</td></tr>
+        <tr><td>Entraîné, 6 bits, 1,5 Go (3 passes)</td><td class="num">81,0 %</td><td class="num">65,0 %</td></tr>
+        <tr><td>Entraîné, 4 bits, 1,0 Go (1 passe)</td><td class="num">66 %</td><td class="num">53 %</td></tr>
+        <tr><td>6 bits, nouveau réglage de recherche et 20 tours (3 passes)</td><td class="num">81,0 %</td><td class="num">76,0 %</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Du 8 au 11 décembre 2026. Le nouveau réglage gagne +11,0 ± 3,2 points sur les enquêtes, comparé tâche par tâche, sans changement en calcul ; il n’est pas encore le réglage par défaut.
+      GSM8K : 559 sur 1 319 (42,4 %), au-dessus du seuil de 395 ; le 2B non entraîné n’y a pas été mesuré. Pour comparaison, un modèle de 4B sans entraînement : 94 % et 60 % (1 passe).
+      Pas encore mesuré : vitesse et mémoire sur l’iPhone. Source : <code>docs/plans/2026-11-18-etape-2b-boost.md</code>.</p>
+
+    <h3>Chronologie</h3>
+    <ol class="steps">
+      <li><span class="d">15 nov. 2026</span><div><b>Conception et étape 1</b><p>Objectifs, quatre étapes, une définition de « fini » pour chacune. App de mesure construite et lancée sur le téléphone.</p></div></li>
+      <li><span class="d">17 nov.</span><div><b>Outils et banc</b><p>Neuf outils, une collection de documents figée, un dictionnaire français, des taux de change fixes pour que les résultats soient reproductibles.</p></div></li>
+      <li><span class="d">21–22 nov.</span><div><b>Premier entraînement</b><p>Fuite trouvée et corrigée, 23 heures d’entraînement. Calcul de 5 à 39 %.</p></div></li>
+      <li><span class="d">25 nov.–3 déc.</span><div><b>Bloqué</b><p>Apprentissage par renforcement et plusieurs variantes, aucun gain net.</p></div></li>
+      <li><span class="d">4 déc.</span><div><b>Le professeur reprend</b><p>Enquêtes de 22,8 à 47,2 sur 100.</p></div></li>
+      <li><span class="d">7 déc.</span><div><b>Le plafond</b><p>Sur le banc mis de côté, le 0,8B reste autour de 50 % dans les deux familles.</p></div></li>
+      <li><span class="d">8–9 déc.</span><div><b>Un élève plus gros</b><p>Qwen3.5 2B, entraîné, gardé en 6 bits (1,5 Go). Calcul et logique : 81 %.</p></div></li>
+      <li><span class="d">10–11 déc.</span><div><b>Réglage de la recherche</b><p>Enquêtes de 65 à 76 %. Autres essais (un nouveau tour d’entraînement, un autre professeur) non retenus.</p></div></li>
+    </ol>
+  </section>
+
+  <section id="back">
+    <h2>Avec le recul</h2>
+    <p>Pas encore de moment « ça marche ». Je ne l’ai pas encore vraiment testé sur le téléphone.</p>
+    <p>Ce dont je suis fier pour l’instant : l’entraînement est un peu débloqué, et j’arrive à avoir de meilleurs résultats. C’est encore compliqué, mais ça progresse.</p>
+    <p>Si je recommençais, je fixerais mieux les objectifs dès le début, et j’utiliserais des modèles plus puissants dès le début. Honnêtement, pour ce projet,
+      Fable 5.2 aurait été très utile dès le départ, plutôt qu’Opus 5.5, même s’il est très performant.</p>
+    <p>Ce n’est pas fini. Il reste le harnais à créer, la recherche et tout ce qu’il y a autour, l’app à améliorer, le modèle à améliorer et à tester à nouveau.
+      Après, peut-être le distribuer un peu à plusieurs personnes.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limites</h2>
+    <ul class="plain">
+      <li>L’objectif est de 80 % par famille. Le calcul et la logique le passent ; les enquêtes sont à 76 % avec un réglage pas encore adopté, 65 % sans.</li>
+      <li>Le modèle de 2B n’a pas encore tourné sur l’iPhone : sa vitesse et sa mémoire y sont inconnues. L’étape 1 n’a mesuré que le 0,6B.</li>
+      <li>Une bonne partie du premier gain vient de l’apprentissage du format des outils. Que le modèle raisonne vraiment mieux, c’est ce que les étapes suivantes doivent montrer.</li>
+    </ul>
+  </section>
+
+  <nav class="next" aria-label="Projets"><a href="feature-availability.html">Feature Availability</a><a href="trough-vpn.html">Trough-VPN</a></nav>
+</main>
+
+<footer><div class="wide"><p>Code source privé. Mesures et méthodes publiques. <a href="https://github.com/ArmanS201">github.com/ArmanS201</a><br>Me contacter : <a href="mailto:osmose.codons-2d@icloud.com">osmose.codons-2d@icloud.com</a> (adresse masquée par la fonction iCloud « Masquer mon adresse e-mail »)</p></div></footer>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Availability · Armand</title>
+<meta name="description" content="Une app iPhone et iPad qui dit, vite et juste, si une fonction Apple est disponible dans un pays, une langue et sur vos appareils, à partir des pages d’Apple.">
+<meta name="color-scheme" content="light dark">
+<link rel="alternate" hreflang="en" href="../../projects/feature-availability.html">
+<link rel="stylesheet" href="../../style.css?v=2">
+<script src="../../site.js"></script>
+</head>
+<body class="p-fa">
+<header class="bar"><div class="wide"><a class="me" href="../">Armand</a>
+<nav aria-label="Principal"><a href="../#work">Projets</a><a href="../#tests">Essais</a><a href="../#method">Méthode</a><a href="https://github.com/ArmanS201">GitHub</a><a class="lang" href="../../projects/feature-availability.html" hreflang="en" lang="en">EN</a></nav></div></header>
+
+<main class="text">
+  <div class="page-head stage bleed">
+    <a class="crumb" href="../#work">Projets</a>
+    <h1>Feature Availability</h1>
+    <p class="lead">« Est-ce que je peux utiliser la Traduction en direct en Belgique, en français, sur mon iPad ? » Apple publie bien la réponse, éparpillée dans de longues pages d’assistance et des notes de bas de page.
+      Je n’avais pas envie d’attendre 400 ans pour une réponse à moitié fausse. Cette app répond vite et juste, pour vos appareils, avec le lien vers la page d’Apple.</p>
+    <p class="hero-stat grad">88,3<small>%</small></p>
+    <p class="hero-cap">des questions mises de côté obtiennent toutes les bonnes fonctions dans les dix premiers résultats, en 1,5 ms.</p>
+    <ul class="facts">
+      <li><b>Plateformes</b> iPhone, iPad</li>
+      <li><b>Statut</b> TestFlight depuis le 28 oct. 2026</li>
+      <li><b>Avec</b> Claude</li>
+      <li><b>Outils</b> SwiftUI, Foundation Models, Core ML</li>
+    </ul>
+    <ul class="jump">
+      <li><a href="#why">Pourquoi</a></li>
+      <li><a href="#pipeline">Fonctionnement</a></li>
+      <li><a href="#search">Trouver la bonne fonction</a></li>
+      <li><a href="#agent">Ne jamais tromper</a></li>
+      <li><a href="#proof">Preuves</a></li>
+      <li><a href="#back">Avec le recul</a></li>
+    </ul>
+  </div>
+
+  <div class="shots">
+    <figure><img src="../../img/fa-answer.jpg" width="506" height="1100" alt="L'app répond oui à une question sur la Traduction en direct, avec les appareils compatibles et les conditions d'Apple" loading="lazy"></figure>
+    <figure><img src="../../img/fa-category.jpg" width="506" height="1100" alt="L'app liste les fonctions Apple Intelligence, comptées pour chaque appareil de l'utilisateur" loading="lazy"></figure>
+  </div>
+  <p class="note u-centre">À gauche : un oui ou un non, les appareils concernés, les conditions. À droite : toute une catégorie, par appareil de l’utilisateur.</p>
+
+  <section id="why">
+    <h2>Pourquoi je l’ai commencé</h2>
+    <p>Je discutais avec quelqu’un qui a travaillé dans l’univers Apple, aujourd’hui derrière <a href="https://www.bricksdulac.swiss">Bricks Du Lac</a>, qui avait l’idée. Je savais comment la faire, donc je l’ai faite.</p>
+    <p>Ça s’est fait en deux étapes. D’abord, c’était un module dans une application plus généraliste, et cette application était mauvaise. Alors j’ai recommencé de zéro,
+      en réfléchissant d’abord à comment on allait l’utiliser : à qui je m’adresse, comment je l’utilise, ce que je veux qu’elle montre quand je l’utilise.</p>
+    <p>Pour moi, ça veut dire une réponse rapide et correcte, avec les détails nécessaires, qui renvoie vers la page d’Apple et qui s’adapte à mes appareils.
+      Je voulais aussi m’adresser aux gens qui conseillent les utilisateurs de produits Apple. Pour eux, il fallait que ce soit rapide et adapté à leur travail.</p>
+  </section>
+
+  <section id="pipeline">
+    <h2>Fonctionnement</h2>
+    <p>« Est-ce que c’est disponible ? », ce sont en fait trois questions : dans ce pays, dans cette langue, sur cet appareil ? Apple publie tout ça,
+      mais éparpillé dans de longues pages d’assistance, des tableaux et des notes de bas de page, écrits pour être lus, pas interrogés.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 640 300" role="img" aria-labelledby="pipe-t">
+        <title id="pipe-t">Les pages d’Apple sont lues par un collecteur sur le Mac, transformées en base de données et en index de recherche, livrées dans l’app, où une recherche et un agent embarqué répondent à la question.</title>
+        <text x="0" y="16" font-size="13" class="t2" font-weight="600">SUR LE MAC, AVANT LA LIVRAISON</text>
+        <rect x="0" y="28" width="180" height="70" rx="12" class="box"/>
+        <text x="90" y="58" font-size="15" text-anchor="middle" font-weight="600">Pages d’Apple</text>
+        <text x="90" y="78" font-size="12" text-anchor="middle" class="t2">texte, tableaux, notes</text>
+        <path d="M184 63 H222" class="line" marker-end="url(#ar)"/>
+        <rect x="226" y="28" width="180" height="70" rx="12" class="box"/>
+        <text x="316" y="58" font-size="15" text-anchor="middle" font-weight="600">Collecteur</text>
+        <text x="316" y="78" font-size="12" text-anchor="middle" class="t2">analyse, libellés, quarantaine</text>
+        <path d="M410 63 H448" class="line" marker-end="url(#ar)"/>
+        <rect x="452" y="28" width="188" height="70" rx="12" class="box"/>
+        <text x="546" y="58" font-size="15" text-anchor="middle" font-weight="600">Base + index</text>
+        <text x="546" y="78" font-size="12" text-anchor="middle" class="t2">règles, appareils, questions</text>
+        <path d="M546 102 V150" class="line" marker-end="url(#ar)"/>
+        <text x="0" y="150" font-size="13" class="t2" font-weight="600">SUR L’IPHONE</text>
+        <rect x="0" y="162" width="180" height="70" rx="12" class="box"/>
+        <text x="90" y="192" font-size="15" text-anchor="middle" font-weight="600">Votre question</text>
+        <text x="90" y="212" font-size="12" text-anchor="middle" class="t2">fautes, argot, deux langues</text>
+        <path d="M184 197 H222" class="line" marker-end="url(#ar)"/>
+        <rect x="226" y="162" width="180" height="70" rx="12" class="hl"/>
+        <text x="316" y="192" font-size="15" text-anchor="middle" font-weight="600">Recherche + agent</text>
+        <text x="316" y="212" font-size="12" text-anchor="middle" class="t2">trouve, filtre, rédige</text>
+        <path d="M452 197 H410" class="line" marker-end="url(#ar)"/>
+        <rect x="452" y="162" width="188" height="70" rx="12" class="box"/>
+        <text x="546" y="192" font-size="15" text-anchor="middle" font-weight="600">Données dans l’app</text>
+        <text x="546" y="212" font-size="12" text-anchor="middle" class="t2">livrées avec l’app</text>
+        <path d="M316 236 V262" class="line" marker-end="url(#ar)"/>
+        <text x="316" y="290" font-size="15" text-anchor="middle" font-weight="600">Une phrase, vérifiée contre les données</text>
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="t2"/></marker></defs>
+      </svg>
+      <figcaption>Le gros du travail se fait une fois sur le Mac. Le téléphone ne fait que chercher dans des données qu’il a déjà, et c’est pour ça qu’il est rapide.</figcaption>
+    </figure>
+    <p>Un outil sur le Mac lit les pages de disponibilité d’Apple pour iOS, macOS et watchOS : 24 885 libellés de pays et de langues, des notes de bas de page
+      transformées en conditions, et 263 modèles d’appareils tirés des pages d’Apple et des données d’appareils fournies avec Xcode. Un libellé qu’il ne sait pas lire
+      n’est jamais deviné : il part dans une liste de <dfn>quarantaine</dfn> pour que je le regarde.</p>
+    <details class="deeper">
+      <summary>Savoir quand une fonction est apparue</summary>
+      <div><p>Les pages d’Apple ne montrent que le présent. Pour dater chaque fonction, le collecteur lit d’anciennes copies des mêmes pages sur la
+        Wayback Machine et Common Crawl, et note la première version où la fonction apparaît.</p></div>
+    </details>
+  </section>
+
+  <section id="search">
+    <h2>Le plus énervant : trouver la bonne fonction</h2>
+    <p>Ce qui m’a le plus énervé, c’est le petit modèle qui était débile. Il n’arrivait pas à trouver les bonnes fiches. Je demandais quelque chose, et il ne trouvait pas ce qu’il fallait chercher.
+      C’est ce que j’ai dû résoudre en premier : avoir quelque chose qui cherche, et qui trouve ce que je veux.</p>
+    <p>Le problème, c’est que les gens ne posent pas leurs questions avec les mots d’Apple. Ils écrivent « traduire les appels », « traduction appel », avec des fautes.
+      Alors pour chaque fonction, des modèles de langage locaux écrivent à l’avance les questions que les gens taperaient vraiment, et un second modèle les vérifie.
+      Une nouvelle question est comparée à ces questions, en plus des mots-clés et du sens.</p>
+    <p>En retirant cette idée, on voit ce qu’elle apporte : sans les questions pré-écrites, la part des questions qui obtiennent toutes les bonnes fonctions dans les dix premiers résultats
+      (le <dfn>rappel@10</dfn>) tombe de 88,3 % à 41,7 %.</p>
+    <p>Un petit classifieur Core ML décide si une question porte vraiment sur une fonction, ou s’il faut répondre par un refus poli.</p>
+  </section>
+
+  <section id="agent">
+    <h2>Ne jamais tromper</h2>
+    <p>Je veux être le plus sûr possible que la réponse est correcte, et que personne ne soit trompé par ce qui est affiché.
+      Si tu donnes un mauvais conseil, tu perds la confiance : entre la personne et le conseiller, et entre le conseiller et l’application.</p>
+    <p>Par-dessus la recherche, le modèle embarqué d’Apple (Foundation Models) reçoit deux outils : chercher des fonctions, et filtrer par pays, langue et appareil. C’est lui qui rédige la phrase finale.
+      Cette phrase est vérifiée contre la base avant d’être affichée. Si elle affirme quelque chose que les données ne soutiennent pas, l’app la remplace
+      par une phrase construite directement à partir des données.</p>
+    <p>Seules 48,3 % des phrases du modèle passent cette vérification. Les autres ne sont jamais affichées : l’utilisateur reçoit une réponse plus sobre, pas une réponse inventée.
+      L’agent aide quand même : il met la bonne fonction à l’écran plus souvent que la recherche seule (85 % contre 75 %).</p>
+  </section>
+
+  <section id="proof" class="stage bleed">
+    <h2>Preuves</h2>
+    <ul class="proof">
+      <li><b class="big">230</b>fonctions, avec 545 règles sur 261 pays, 275 langues et 263 modèles d’appareils</li>
+      <li><b class="big">88,3 %</b>de rappel@10 sur les questions mises de côté, 1,5 ms par question</li>
+      <li><b class="big">85 %</b>de bonnes fonctions affichées avec l’agent, 75 % avec la recherche seule</li>
+    </ul>
+    <p>Deux jeux de questions : un pour régler la recherche, un jamais regardé pendant les réglages. Tous les résultats portent sur le second
+      (60 questions : français naturel, argot, fautes, anglais).</p>
+
+    <h3>Recherche, questions mises de côté</h3>
+    <div class="table"><table>
+      <thead><tr><th>Variante</th><th class="num">Rappel@10</th><th class="num">@1</th><th class="num">@3</th><th class="num">ms</th></tr></thead>
+      <tbody>
+        <tr class="key"><td>Index livré</td><td class="num">88,3 %</td><td class="num">73,3 %</td><td class="num">85,0 %</td><td class="num">1,5</td></tr>
+        <tr><td>Sans les questions pré-écrites</td><td class="num">41,7 %</td><td class="num">36,7 %</td><td class="num">40,0 %</td><td class="num">0,7</td></tr>
+        <tr><td>Sans les types de correspondance</td><td class="num">70,0 %</td><td class="num">58,3 %</td><td class="num">66,7 %</td><td class="num">1,4</td></tr>
+        <tr><td>Mots-clés seuls</td><td class="num">88,3 %</td><td class="num">53,3 %</td><td class="num">73,3 %</td><td class="num">0,9</td></tr>
+        <tr><td>Plongements de phrases d’Apple seuls</td><td class="num">35,0 %</td><td class="num">13,3 %</td><td class="num">21,7 %</td><td class="num">3,4</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">@1 et @3 : la bonne fonction est la première, ou dans les trois premières. Généré par <code>fa-collector evaluate --holdout</code>, version 19 des données, 27 octobre 2026.
+      Les mots-clés seuls trouvent les fonctions quelque part dans les dix premiers, mais ne mettent la bonne en premier que 53 % du temps, contre 73 % pour l’index complet.</p>
+
+    <h3>Agent, questions mises de côté</h3>
+    <div class="table"><table>
+      <thead><tr><th>Mesure</th><th class="num">Avec l’agent</th><th class="num">Recherche seule</th></tr></thead>
+      <tbody>
+        <tr><td>Toutes les fonctions attendues à l’écran</td><td class="num">85,0 %</td><td class="num">75,0 %</td></tr>
+        <tr><td>La première carte est la bonne</td><td class="num">65,0 %</td><td class="num">55,0 %</td></tr>
+        <tr><td>Phrase du modèle validée</td><td class="num">48,3 %</td><td class="num">sans objet</td></tr>
+        <tr><td>Secondes par question</td><td class="num">5,07</td><td class="num">0,04</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Généré par <code>fa-collector agent-evaluate --holdout</code>, 26 octobre 2026.</p>
+
+    <h3>Chronologie</h3>
+    <ol class="steps">
+      <li><span class="d">26 sept. 2026</span><div><b>Repartir de zéro</b><p>Pour qui et comment on l’utilise, écrit d’abord, puis les données, la recherche et l’interface.</p></div></li>
+      <li><span class="d">3 oct.</span><div><b>Les appareils</b><p>263 modèles d’appareils avec leurs versions d’OS, une réponse pour chaque appareil de l’utilisateur.</p></div></li>
+      <li><span class="d">27 oct.</span><div><b>Une recherche qui trouve</b><p>Les questions pré-écrites : le rappel sur les questions mises de côté atteint 88 %.</p></div></li>
+      <li><span class="d">28 oct.</span><div><b>TestFlight</b><p>Bêta interne, politique de confidentialité publiée.</p></div></li>
+      <li><span class="d">Début nov.</span><div><b>0.3.0</b><p>Interface plus claire et plus propre. Bêta publique le 8 novembre.</p></div></li>
+      <li><span class="d">13 nov.</span><div><b>0.3.1</b><p>Signaler une réponse fausse depuis l’app.</p></div></li>
+    </ol>
+  </section>
+
+  <section id="back">
+    <h2>Avec le recul</h2>
+    <p>Le déclic, c’est la version 0.3. Je me suis rendu compte que l’application fonctionnait vraiment : elle trouvait ce que je cherchais, les résultats étaient beaucoup plus corrects,
+      et la qualité des réponses et des cartes trouvées était clairement supérieure. L’interface est aussi devenue beaucoup plus claire, plus propre, plus jolie. J’ai poli tout ça jusqu’au bout, et j’en suis content.</p>
+    <p>Je suis fier d’avoir foncé jusqu’au bout et d’être content du résultat, même si ça a pris plus de temps que prévu.
+      C’est une application que je trouve bien faite, qui fonctionne bien, qui répond vraiment correctement et qui est utile.</p>
+    <p>Si je recommençais, je commencerais par savoir qui va l’utiliser et ce que je veux qui se passe dans l’application, plutôt que de faire quelque chose directement.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limites</h2>
+    <ul class="plain">
+      <li>60 questions mises de côté, c’est peu : une question vaut 1,7 point.</li>
+      <li>Le classifieur de refus coûte du rappel : sans lui, le même index atteint 96,7 %, parce qu’il refuse 10 % de vraies questions.</li>
+      <li>La base est livrée dans l’app pour l’instant. La mettre à jour sans mise à jour de l’app est conçu mais pas construit.</li>
+      <li>La seule donnée collectée est le signalement d’une réponse fausse, envoyé seulement si l’utilisateur le choisit, via CloudKit.</li>
+    </ul>
+  </section>
+
+  <p class="note">Feature Availability est une app indépendante. Elle n’est ni affiliée à Apple Inc., ni approuvée ou sponsorisée par Apple Inc. Apple, iPhone, iPad, Apple Intelligence et les noms des fonctions d’Apple sont des marques d’Apple Inc.</p>
+
+  <nav class="next" aria-label="Projets"><a href="llm-engines.html">Moteurs LLM</a><a href="ai4iphone.html">AI4iPhone</a></nav>
+</main>
+
+<footer><div class="wide"><p>Code source privé. Mesures et méthodes publiques. <a href="https://github.com/ArmanS201">github.com/ArmanS201</a><br>Me contacter : <a href="mailto:osmose.codons-2d@icloud.com">osmose.codons-2d@icloud.com</a> (adresse masquée par la fonction iCloud « Masquer mon adresse e-mail »)</p></div></footer>
+</body>
+</html>

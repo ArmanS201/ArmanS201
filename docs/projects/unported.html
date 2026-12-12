@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unported · Armand</title>
+<meta name="description" content="Unported, a Mac app that brings Windows, Steam, Switch, GameCube, Wii and retro games together in one library, running Windows games on a Wine engine I build and patch myself.">
+<meta name="color-scheme" content="light dark">
+<link rel="alternate" hreflang="fr" href="../fr/projects/unported.html">
+<link rel="stylesheet" href="../style.css?v=2">
+<script src="../site.js"></script>
+</head>
+<body class="p-gptk">
+<header class="bar"><div class="wide"><a class="me" href="../">Armand</a>
+<nav aria-label="Main"><a href="../#work">Work</a><a href="../#tests">Tests</a><a href="../#method">Method</a><a href="https://github.com/ArmanS201">GitHub</a><a class="lang" href="../fr/projects/unported.html" hreflang="fr" lang="fr">FR</a></nav></div></header>
+
+<main class="text">
+  <div class="page-head stage bleed">
+    <a class="crumb" href="../#work">Work</a>
+    <img class="u-icone" src="../img/unported-icon.png" alt="Unported icon" width="88" height="88">
+    <h1>Unported</h1>
+    <p class="lead">To play on a Mac you needed CrossOver for PC games, Astris for Switch, OpenEmu and Dolphin for retro.
+      Everything was scattered. So I decided to bring it all together in one app.</p>
+    <p class="hero-stat grad">8<small>patches</small></p>
+    <p class="hero-cap">in the Wine engine, each with a test program re-run on every build.</p>
+    <ul class="facts">
+      <li><b>Platform</b> macOS 26, Apple silicon</li>
+      <li><b>Version</b> 1.1.0, after 59 builds of GPTK, its private predecessor</li>
+      <li><b>Source</b> <a href="https://github.com/ArmanS201/Unported-Mac">github.com/ArmanS201/Unported-Mac</a>, GPL-3.0</li>
+      <li><b>Download</b> <a href="https://github.com/ArmanS201/Unported-Mac/releases/latest">signed and notarized .dmg</a></li>
+      <li><b>Built with</b> <a href="https://github.com/Kolenzorio">Kolenzorio</a>, Claude</li>
+      <li><b>Stack</b> SwiftUI, Wine, D3DMetal, shell, C</li>
+    </ul>
+    <ul class="jump">
+      <li><a href="#why">Why</a></li>
+      <li><a href="#stack">How it works</a></li>
+      <li><a href="#tf2">The TF2 bug</a></li>
+      <li><a href="#general">Going general</a></li>
+      <li><a href="#engine">My own engine</a></li>
+      <li><a href="#proof">Proof</a></li>
+      <li><a href="#back">Looking back</a></li>
+    </ul>
+  </div>
+
+  <section id="why">
+    <h2>Why I started</h2>
+    <p>I wasn’t running Windows games on my Mac before this. While reading up on how to do it, I noticed that every kind of game needed its own app.
+      CrossOver for PC, Astris for Switch, OpenEmu and Dolphin for older consoles. I wanted one library where everything sits together and launches the same way.</p>
+    <p>I don’t do it alone: <a href="https://github.com/Kolenzorio">Kolenzorio</a> works on the project with me. And like most of my projects, it’s mainly built with Claude.</p>
+    <p>The app started as GPTK, a private version for my own Mac. In December 2026 we published it as Unported: the same app, open source, minus a few parts that stay private. The story below starts with GPTK.</p>
+  </section>
+
+  <section id="stack">
+    <h2>How it works</h2>
+    <p>A Windows game talks to Windows (windows, files, memory) and to <dfn>Direct3D</dfn>, Microsoft’s graphics interface. A Mac has neither.
+      Apple’s <dfn>Game Porting Toolkit</dfn> provides the two pieces that translate those calls on the fly. The app turns them into a game library:
+      Steam with its covers, one click to play, DLSS mapped to Apple’s MetalFX upscaler.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 640 290" role="img" aria-labelledby="stack-t">
+        <title id="stack-t">The game calls Windows and Direct3D. Wine translates the Windows calls to macOS, D3DMetal translates Direct3D to Metal, and both reach the Mac.</title>
+        <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="t2"/></marker></defs>
+        <rect x="0" y="0" width="640" height="60" rx="12" class="box"/>
+        <text x="320" y="28" font-size="15" text-anchor="middle" font-weight="600">Windows game</text>
+        <text x="320" y="47" font-size="12" text-anchor="middle" class="t2">the unchanged .exe</text>
+        <path d="M160 64 V100" class="line" marker-end="url(#ar3)"/>
+        <text x="172" y="88" font-size="12" class="t2">Windows calls</text>
+        <path d="M480 64 V100" class="line" marker-end="url(#ar3)"/>
+        <text x="492" y="88" font-size="12" class="t2">Direct3D calls</text>
+        <rect x="0" y="104" width="310" height="74" rx="12" class="hl"/>
+        <text x="155" y="134" font-size="15" text-anchor="middle" font-weight="600">Wine</text>
+        <text x="155" y="154" font-size="12" text-anchor="middle" class="t2">Windows → macOS, built and patched by me</text>
+        <rect x="330" y="104" width="310" height="74" rx="12" class="box"/>
+        <text x="485" y="134" font-size="15" text-anchor="middle" font-weight="600">D3DMetal</text>
+        <text x="485" y="154" font-size="12" text-anchor="middle" class="t2">Direct3D → Metal, from Apple</text>
+        <path d="M160 182 V218" class="line" marker-end="url(#ar3)"/>
+        <path d="M480 182 V218" class="line" marker-end="url(#ar3)"/>
+        <rect x="0" y="222" width="640" height="60" rx="12" class="box"/>
+        <text x="320" y="250" font-size="15" text-anchor="middle" font-weight="600">macOS and Metal</text>
+        <text x="320" y="269" font-size="12" text-anchor="middle" class="t2">the Mac’s own system and graphics</text>
+      </svg>
+      <figcaption>Highlighted: the layer I build and patch myself.</figcaption>
+    </figure>
+    <p><dfn>Wine</dfn> doesn’t emulate a PC. The game’s code runs on the Mac’s processor (through Rosetta, which converts Intel instructions), and Wine answers
+      each request the game makes to Windows as it comes. When a game asks for something Wine handles badly or not at all, the game crashes or freezes.
+      That’s where most of the work goes.</p>
+  </section>
+
+  <section id="tf2">
+    <h2>Team Fortress 2 freezing</h2>
+    <p>I wanted to play Team Fortress 2. Every time, the game froze while loading a match. I restarted Steam and the app once, twice, three times. Nothing changed.</p>
+    <p>So I asked Claude. The cause was stupid: the app never declared why it needed the microphone. TF2 opens the mic for voice chat, macOS waits for an
+      explanation it never gets, and the game just hangs. A few lines in the app’s Info.plist fixed it (version 2.1.0, October 2026).</p>
+    <p>The same thing came back later with Steam itself, once the games ran from their own bundle: the bundle needed the same explanation (2.3.6).</p>
+  </section>
+
+  <section id="general">
+    <h2>Fixing the engine instead of each game</h2>
+    <p>At first, when a game broke, I patched that game. It worked, but every new game meant a new patch. The moment it really clicked was when we started
+      looking for the cause in the engine instead, so that one fix covers every game with the same problem. That started with version 2.2.1 (November 2026),
+      and since 2.2.3 there are no game-specific fixes left at all.</p>
+    <p>The best example: Cities: Skylines II crashed at launch. Unity games run on Mono, which writes machine code while the game runs (<dfn>JIT</dfn> compilation).
+      Wine didn’t know that code belonged to the game. Telling Wine about it fixed the crash for every Unity and Mono game at once.</p>
+    <p>Each engine patch comes with a small test program, and <code>verify.sh</code> runs all of them after every build.</p>
+
+    <details class="deeper">
+      <summary>Six patches, from what I saw to the cause</summary>
+      <div>
+        <div class="table"><table>
+          <thead><tr><th>What I saw</th><th>Cause</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td>Cities: Skylines II crashed at start</td><td>Code generated at runtime by Mono was not registered with Wine</td><td>Register JIT memory as non-native code</td></tr>
+            <tr><td>Paradox launcher stayed blank</td><td>A drawing surface created by one process on another process’s window was never shown</td><td>Show cross-process surfaces in Wine’s Mac driver</td></tr>
+            <tr><td>Launcher froze, one frame every 20 s</td><td>Apple’s Metal performance overlay crashes on layers with no window</td><td>Hide the overlay on those layers only</td></tr>
+            <tr><td>Full-screen games at the wrong resolution</td><td>Games ask for display modes a Mac screen does not have</td><td>Emulate mode changes; Source games in a borderless window at screen size</td></tr>
+            <tr><td>DLSS greyed out</td><td>D3DMetal only offers NVIDIA’s upscaling when <code>nvapi.dll</code> is present</td><td>Add it to the engine; DLSS runs through MetalFX</td></tr>
+            <tr><td>Steam froze with no window</td><td>The microphone permission prompt never reached me</td><td>Launch Wine from a bundle that carries the app’s identity and privacy text</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">From the engine scripts’ notes and the app’s version history, GPTK versions 2.1.0 to 2.3.6, October to December 2026.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="engine">
+    <h2>Building my own engine</h2>
+    <p>Before version 2.0, the app used ready-made engine builds from Gcenx, who repackages Apple’s toolkit. I got tired of waiting for his beta releases.
+      So I build it myself now: Wine 11 from CrossOver’s published sources, plus Apple’s D3DMetal, assembled by my own scripts at pinned versions.
+      When Apple ships a new version, I can rebuild it myself.</p>
+    <p>What it cost: mostly bugs. Not much else.</p>
+  </section>
+
+  <section id="proof" class="stage bleed">
+    <h2>Proof</h2>
+    <ul class="proof">
+      <li><b class="big">8</b>Wine patches, each with a test program re-run on every build</li>
+      <li><b class="big">0</b>game-specific fixes left since GPTK 2.2.3</li>
+      <li><b class="big">59</b>builds of GPTK before it became Unported</li>
+    </ul>
+
+    <h3>Timeline</h3>
+    <p class="note">Until 9 December 2026 the app was called GPTK: the version numbers before that date are GPTK’s.</p>
+    <ol class="steps">
+      <li><span class="d">Before Jun 2026</span><div><b>The starting point</b><p>A SwiftUI library for Windows programs on a third-party engine build (Wine 9 with D3DMetal), Steam games detected automatically, retro games through built-in emulator cores.</p></div></li>
+      <li><span class="d">5 Jun 2026</span><div><b>1.7 and a security pass</b><p>Every downloaded binary checked against a pinned or first-seen SHA-256 before it runs, broken signatures refused, path traversal from tampered library files blocked. 44 tests.</p></div></li>
+      <li><span class="d">6 Jun</span><div><b>1.8: no third-party app for retro</b><p>OpenEmu removed: retro games run inside the app’s own window, on built-in libretro cores.</p></div></li>
+      <li><span class="d">10 Jun</span><div><b>1.9: Apple’s engine</b><p>From a third-party Wine build to Apple’s official Game Porting Toolkit 3.0 (repackaged by Gcenx), with existing game folders migrated automatically.</p></div></li>
+      <li><span class="d">27 Jun</span><div><b>1.9.2 and 1.9.3</b><p>Library sorted by type, Steam covers on the tiles, search, a redesigned system page.</p></div></li>
+      <li><span class="d">28 Jun</span><div><b>Visual audit of 1.9.4</b><p>The whole app reviewed screen by screen. Every finding fixed since.</p></div></li>
+      <li><span class="d">6 Oct</span><div><b>2.0: my own engine</b><p>Built locally, no more waiting for third-party builds. Steam and its games can live on an external disk.</p></div></li>
+      <li><span class="d">15 Oct</span><div><b>2.1: any display, and TF2</b><p>Display-mode emulation, DLSS through MetalFX, the microphone freeze fixed.</p></div></li>
+      <li><span class="d">11 Nov</span><div><b>2.2.1: fixes move into the engine</b><p>Game Porting Toolkit 4.0 beta 3, the Unity crash fixed in Wine, the first per-game patches removed.</p></div></li>
+      <li><span class="d">13 Nov</span><div><b>2.2.3: no per-game fixes left</b><p>Cities: Skylines II goes through Steam and the Paradox launcher, both fixed in the engine.</p></div></li>
+      <li><span class="d">14 Nov</span><div><b>Maintenance pass</b><p>Debt ranked, writing rules set, zero compiler warnings, project under Git.</p></div></li>
+      <li><span class="d">5 Dec</span><div><b>2.3.6</b><p>Games counted under the app in Screen Time; the Steam microphone freeze fixed for good.</p></div></li>
+      <li><span class="d">9 Dec</span><div><b>Unported goes public</b><p>An open-source edition published under the name <a href="https://github.com/ArmanS201/Unported-Mac">Unported</a> (GPL-3.0), with its engine as a downloadable release.</p></div></li>
+      <li><span class="d">11 Dec</span><div><b>Unported 1.1.0</b><p>The first <a href="https://github.com/ArmanS201/Unported-Mac/releases/latest">download</a>: signed with a Developer ID and notarized by Apple, so it opens like any other app, and it updates itself (Sparkle). The interface in English and French, picked from the Mac’s language; a test fails if any text has no French line.</p></div></li>
+    </ol>
+  </section>
+
+  <section id="back">
+    <h2>Looking back</h2>
+    <p>What I’m proudest of isn’t technical. It’s that I took a project all the way and didn’t drop it, and that I keep maintaining it.</p>
+    <p>If I started again, I’d go straight for general fixes in the engine, instead of patching games one by one first.</p>
+    <p>I use it for real, mostly for PC games: Team Fortress 2 and Cities: Skylines II.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul class="plain">
+      <li>Games with kernel-level anti-cheat don’t run under Wine. The app detects them and says why, instead of failing silently.</li>
+      <li>Tested on my own library, not on a broad set of games.</li>
+    </ul>
+  </section>
+
+  <nav class="next" aria-label="Projects"><a href="trough-vpn.html">Trough-VPN</a><a href="../">All work</a></nav>
+</main>
+
+<footer><div class="wide"><p>Source code private, except <a href="https://github.com/ArmanS201/Unported-Mac">Unported</a>. Measurements and methods public. <a href="https://github.com/ArmanS201">github.com/ArmanS201</a><br>Contact: <a href="mailto:osmose.codons-2d@icloud.com">osmose.codons-2d@icloud.com</a> (an iCloud Hide My Email address)</p></div></footer>
+</body>
+</html>

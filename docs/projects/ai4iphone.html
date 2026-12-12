@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI4iPhone · Armand</title>
+<meta name="description" content="A small model that knows little, reasons well and looks up the rest with tools, on an iPhone. Measurements on an iPhone 16, and a small model trained to search.">
+<meta name="color-scheme" content="light dark">
+<link rel="alternate" hreflang="fr" href="../fr/projects/ai4iphone.html">
+<link rel="stylesheet" href="../style.css?v=2">
+<script src="../site.js"></script>
+</head>
+<body class="p-ai">
+<header class="bar"><div class="wide"><a class="me" href="../">Armand</a>
+<nav aria-label="Main"><a href="../#work">Work</a><a href="../#tests">Tests</a><a href="../#method">Method</a><a href="https://github.com/ArmanS201">GitHub</a><a class="lang" href="../fr/projects/ai4iphone.html" hreflang="fr" lang="fr">FR</a></nav></div></header>
+
+<main class="text">
+  <div class="page-head stage bleed">
+    <a class="crumb" href="../#work">Work</a>
+    <h1>AI4iPhone</h1>
+    <p class="lead">I’m always looking for ways to use the power of iPhones and other small devices for AI.
+      My bet: a model that knows little, reasons well, and looks up the rest with tools.</p>
+    <p class="hero-stat grad">81<small>%</small></p>
+    <p class="hero-cap">on calculation and logic problems the model never saw. The target was 80 %.</p>
+    <ul class="facts">
+      <li><b>Target</b> iPhone 16</li>
+      <li><b>Model</b> Qwen3.5 2B, trained, 1.5 GB at 6 bits</li>
+      <li><b>Status</b> not finished, step 2 of 4</li>
+      <li><b>Built with</b> Claude</li>
+      <li><b>Stack</b> MLX, Core ML, Swift, Python</li>
+    </ul>
+    <ul class="jump">
+      <li><a href="#bet">The bet</a></li>
+      <li><a href="#measure">Step 1: measure</a></li>
+      <li><a href="#train">Step 2: train</a></li>
+      <li><a href="#stuck">Stuck, then unblocked</a></li>
+      <li><a href="#proof">Proof</a></li>
+      <li><a href="#back">Looking back</a></li>
+    </ul>
+  </div>
+
+  <section id="bet">
+    <h2>The bet: reason, don’t memorize</h2>
+    <p>It’s the same idea as my other projects: there’s a lot more intelligence to get out of a phone. And the bet is mine, not Claude’s. I still believe in it.</p>
+    <p>Big models know a lot because they’re big: facts are stored in their billions of <dfn>parameters</dfn> (the numbers learned during training).
+      Here I target small models, small enough to run fast on a phone. I started under one billion parameters; in December I moved up to a 2B model, 1.5 GB once compressed. A model that size still can’t remember the world.</p>
+    <p>It may not need to. If it can reason step by step and use tools (search, read a page, calculate, convert units, run code),
+      the facts can live outside the model. The app code that runs those tools and hands back the results is the <dfn>harness</dfn>.</p>
+    <p>The goal isn’t a benchmark score. It’s a model that knows how to search and is really useful on an iPhone. The project has four steps,
+      each with a written definition of done: measure what the phone can run, improve an open model by training, build the app and its harness,
+      then try to beat that model with my own.</p>
+  </section>
+
+  <section id="measure">
+    <h2>Step 1: what an iPhone 16 can really run</h2>
+    <p>An iPhone has two places to run a model: the <dfn>Neural Engine</dfn>, a chip made for machine learning, through Core ML;
+      and the <dfn>GPU</dfn>, the graphics chip, through MLX. We built a measurement app and ran the same model, Qwen3 0.6B, on both.</p>
+    <figure class="diagram">
+      <div class="bars">
+        <div class="row"><span>Neural Engine, 2k</span><div class="track"><div class="fill u-w317"></div></div><span class="v">29.8</span></div>
+        <div class="row"><span>Neural Engine, 8k</span><div class="track"><div class="fill u-w78"></div></div><span class="v">7.3</span></div>
+        <div class="row"><span>GPU, 2k</span><div class="track"><div class="fill after u-w100"></div></div><span class="v">94.1</span></div>
+        <div class="row"><span>GPU, 8k</span><div class="track"><div class="fill after u-w986"></div></div><span class="v">92.8</span></div>
+      </div>
+      <figcaption>Tokens per second written, by chip and context size (2k or 8k tokens). iPhone 16, iOS 27.3, Release build, 128 tokens generated after a 256-token prompt.</figcaption>
+    </figure>
+    <p><b>Decision:</b> the GPU. It writes 3 to 12 times faster, loads in under half a second instead of 44 seconds the first time,
+      and uses less memory at every context size.</p>
+    <details class="deeper">
+      <summary>Full measurements</summary>
+      <div>
+        <div class="table"><table>
+          <thead><tr><th>Configuration</th><th class="num">Load, 1st / 2nd</th><th class="num">Peak memory</th><th class="num">Tokens/s</th></tr></thead>
+          <tbody>
+            <tr><td>Neural Engine (Core ML, 6-bit), 2k</td><td class="num">44.1 s / 0.82 s</td><td class="num">1,392 MB</td><td class="num">29.8</td></tr>
+            <tr><td>Neural Engine (Core ML, 6-bit), 8k</td><td class="num">52.7 s / 0.83 s</td><td class="num">2,160 MB</td><td class="num">7.3</td></tr>
+            <tr><td>GPU (MLX, 4-bit), 2k</td><td class="num">0.37 s / 0.27 s</td><td class="num">932 MB</td><td class="num">94.1</td></tr>
+            <tr><td>GPU (MLX, 4-bit), 8k</td><td class="num">0.39 s / 0.37 s</td><td class="num">1,789 MB</td><td class="num">92.8</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">The app also measured prompt reading speed and ran a thermal endurance test. Source: <code>results/2026-11-15-mesures.md</code>, with the raw JSON of each run alongside. Only one model was measured, by choice.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="train">
+    <h2>Step 2: teaching a small model to use tools</h2>
+    <p>The first student was Qwen3.5 0.8B. A 35B model, the teacher, solved thousands of problems with the tools, and its work was recorded as
+      <dfn>traces</dfn>: the reasoning, each tool call, each result, the answer. The student was then <dfn>fine-tuned</dfn> on 9,220 of these traces,
+      meaning its parameters were adjusted until it writes the same kind of trace on its own.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 640 230" role="img" aria-labelledby="loop-t">
+        <title id="loop-t">The loop: the model reads the question, thinks, calls a tool, the harness runs it and returns the result, and the model either calls another tool or answers.</title>
+        <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="t2"/></marker></defs>
+        <rect x="0" y="80" width="130" height="60" rx="12" class="box"/>
+        <text x="65" y="115" font-size="15" text-anchor="middle" font-weight="600">Question</text>
+        <path d="M134 110 H176" class="line" marker-end="url(#ar2)"/>
+        <rect x="180" y="80" width="150" height="60" rx="12" class="hl"/>
+        <text x="255" y="106" font-size="15" text-anchor="middle" font-weight="600">Model thinks</text>
+        <text x="255" y="126" font-size="12" text-anchor="middle" class="t2">small, on the phone</text>
+        <path d="M290 76 C 330 20, 420 20, 455 70" class="line" marker-end="url(#ar2)"/>
+        <text x="372" y="22" font-size="13" text-anchor="middle">tool call</text>
+        <rect x="400" y="80" width="150" height="60" rx="12" class="box"/>
+        <text x="475" y="106" font-size="15" text-anchor="middle" font-weight="600">Harness</text>
+        <text x="475" y="126" font-size="12" text-anchor="middle" class="t2">search, read, calculate</text>
+        <path d="M455 144 C 420 200, 330 200, 290 146" class="line" marker-end="url(#ar2)"/>
+        <text x="372" y="210" font-size="13" text-anchor="middle">result</text>
+        <path d="M255 144 V176" class="line" marker-end="url(#ar2)"/>
+        <text x="255" y="196" font-size="15" text-anchor="middle" font-weight="600">Answer</text>
+        <text x="0" y="226" font-size="12" class="t2">The loop can turn several times; it is capped at a set number of turns.</text>
+      </svg>
+      <figcaption>What the model learns isn’t facts, it’s this loop, in the exact tool format the future app will use.</figcaption>
+    </figure>
+
+    <p>Two families of problems are scored: calculation and logic, and investigations in a frozen collection of documents, so results don’t change when the web does.
+      The rules were written before training: a stage is kept only if both families gain at least 15 points, and the model loses no more than 3 points on GSM8K,
+      a standard maths test used to check nothing broke. The first training passed both. And the definition of done for this step: 80 % in each family, on a benchmark the model never trained on.</p>
+
+    <details class="deeper">
+      <summary>The 324 GB bug</summary>
+      <div>
+        <p>The first training run died. By step 600, memory use had reached 324 GB: the training library compiled one computation graph per
+          example length and kept every one of them. Turning compilation off fixed the leak and made steps faster: 6.2 s per step,
+          22.5 GB peak, 23 h 40 for the whole run.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="stuck">
+    <h2>Stuck, then unblocked</h2>
+    <p>The worst part: after more than four attempts, still no way to make the model think and search better. That’s the training part, and it’s where I got stuck.</p>
+    <p>After the first training, we tried reinforcement learning (<dfn>GRPO</dfn>: the model tries several answers, and the ones that can be checked as right are reinforced),
+      then several variants. None gave a clear gain. One even made the model much worse.</p>
+    <p>It’s starting to unblock, thanks to Fable 5.2. The attempt that worked: the student plays a problem, and when it goes wrong, the teacher takes over
+      from where the student is and finishes it. Until then, the student had only ever seen the teacher start from a clean slate. It had never seen how to get out
+      of a mess it made itself. On investigations, it went from <b>22.8 to 47.2</b> right answers out of 100, with calculation unchanged.</p>
+    <p>Then the ceiling. On the held-out benchmark the 0.8B stayed around 50 % in both families, far from 80, and a 4B model with no training at all already did better.
+      So the student changed: Qwen3.5 2B, trained on the same kind of traces. Compressed to 6 bits (1.5 GB) it keeps its full-precision score; at 4 bits it loses 14 to 16 points, so 4 bits was dropped.</p>
+    <p>Calculation and logic now pass the target: <b>81 %</b>. Investigations reach 65 %, and <b>76 %</b> when the search ranks passages differently and the model gets 20 turns instead of 12,
+      a setting not yet made the default.</p>
+    <p>It’s still in progress: investigations are 4 points short, and the 2B hasn’t run on the phone yet.</p>
+  </section>
+
+  <section id="proof" class="stage bleed">
+    <h2>Proof</h2>
+    <ul class="proof">
+      <li><b class="big">81 %</b>calculation and logic, 2B model at 6 bits, held-out benchmark (target 80)</li>
+      <li><b class="big">65 → 76 %</b>investigations, held-out benchmark, with the new search setting</li>
+      <li><b class="big">22.8 → 47.2</b>investigations right out of 100, with the teacher taking over</li>
+    </ul>
+    <h3>First training, held-out benchmark</h3>
+    <div class="table"><table>
+      <thead><tr><th>200 questions never trained on</th><th class="num">Original</th><th class="num">Fine-tuned</th></tr></thead>
+      <tbody>
+        <tr><td>Calculation and logic (strict)</td><td class="num">5 %</td><td class="num">39 %</td></tr>
+        <tr><td>Investigation in the collection (strict)</td><td class="num">0 %</td><td class="num">17 %</td></tr>
+        <tr><td>Well-formed tool calls</td><td class="num">11.5 %</td><td class="num">91.0 %</td></tr>
+        <tr><td>Investigations that open a page</td><td class="num">0 / 100</td><td class="num">67 / 100</td></tr>
+        <tr><td>GSM8K, no reasoning (1,319 questions)</td><td class="num">32.9 %</td><td class="num">32.7 %</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Questions gained / lost: 36 / 2 in calculation, 17 / 0 in investigation. Answers recomputed in Python; overlap with training data checked (13-gram overlap). Source: <code>results/2026-11-22-boost-sft.md</code>.</p>
+    <p class="note">Teacher taking over, 4 December 2026: on a separate validation set of 200 tasks (100 per family), 4 runs each, compared task by task with the previous student.
+      Investigation 22.8 → 47.2 (+24.5 ± 3.2), calculation 53.5 → 52.5 (no loss beyond 3). A second round with the same method gave no net gain and was dropped.
+      Not yet re-run on the held-out benchmark or GSM8K.</p>
+
+    <h3>The 2B student, held-out benchmark</h3>
+    <div class="table"><table>
+      <thead><tr><th>Same 200 questions, strict scoring</th><th class="num">Calculation and logic</th><th class="num">Investigation</th></tr></thead>
+      <tbody>
+        <tr><td>Untrained, 4 bits (1 run)</td><td class="num">10 %</td><td class="num">0 %</td></tr>
+        <tr><td>Trained, full precision (1 run)</td><td class="num">82 %</td><td class="num">67 %</td></tr>
+        <tr><td>Trained, 8 bits, 1.9 GB (1 run)</td><td class="num">83 %</td><td class="num">62 %</td></tr>
+        <tr><td>Trained, 6 bits, 1.5 GB (3 runs)</td><td class="num">81.0 %</td><td class="num">65.0 %</td></tr>
+        <tr><td>Trained, 4 bits, 1.0 GB (1 run)</td><td class="num">66 %</td><td class="num">53 %</td></tr>
+        <tr><td>6 bits, new search setting and 20 turns (3 runs)</td><td class="num">81.0 %</td><td class="num">76.0 %</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">8 to 11 December 2026. The new setting gains +11.0 ± 3.2 points on investigations, compared task by task, with no change on calculation; it is not yet the default.
+      GSM8K: 559 of 1,319 (42.4 %), above the 395 threshold; the untrained 2B was not measured on it. For comparison, a 4B model with no training: 94 % and 60 % (1 run).
+      Not measured yet: speed and memory on the iPhone. Source: <code>docs/plans/2026-11-18-etape-2b-boost.md</code>.</p>
+
+    <h3>Timeline</h3>
+    <ol class="steps">
+      <li><span class="d">15 Nov 2026</span><div><b>Design and step 1</b><p>Goals, four steps, a definition of done for each. Measurement app built and run on the phone.</p></div></li>
+      <li><span class="d">17 Nov</span><div><b>Tools and benchmark</b><p>Nine tools, a frozen document collection, a French dictionary, fixed exchange rates so results can be reproduced.</p></div></li>
+      <li><span class="d">21–22 Nov</span><div><b>First training</b><p>Leak found and fixed, 23-hour run. Calculation 5 to 39 %.</p></div></li>
+      <li><span class="d">25 Nov–3 Dec</span><div><b>Stuck</b><p>Reinforcement learning and several variants, no clear gain.</p></div></li>
+      <li><span class="d">4 Dec</span><div><b>The teacher takes over</b><p>Investigations 22.8 to 47.2 out of 100.</p></div></li>
+      <li><span class="d">7 Dec</span><div><b>The ceiling</b><p>On the held-out benchmark, the 0.8B stays around 50 % in both families.</p></div></li>
+      <li><span class="d">8–9 Dec</span><div><b>A bigger student</b><p>Qwen3.5 2B, trained, kept at 6 bits (1.5 GB). Calculation and logic 81 %.</p></div></li>
+      <li><span class="d">10–11 Dec</span><div><b>Search setting</b><p>Investigations 65 to 76 %. Other attempts (another training round, a different teacher) not kept.</p></div></li>
+    </ol>
+  </section>
+
+  <section id="back">
+    <h2>Looking back</h2>
+    <p>No “it works” moment yet. I haven’t really tried it on the phone yet.</p>
+    <p>What I’m proud of so far: the training is a bit unblocked, and I’m getting better results. It’s still complicated, but it’s moving.</p>
+    <p>If I started again, I’d set the goals more clearly from the start, and use more powerful models from the start. Honestly, for this project,
+      Fable 5.2 would have been very useful from day one, rather than Opus 5.5, even though Opus is very good.</p>
+    <p>It’s not finished. The harness still has to be built, the search and everything around it too, the app improved, the model improved and tested again.
+      After that, maybe sharing it with a few people.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul class="plain">
+      <li>The target is 80 % per family. Calculation and logic pass it; investigations are at 76 % with a setting not yet adopted, 65 % without.</li>
+      <li>The 2B model has not run on the iPhone yet: its speed and memory there are unknown. Step 1 measured the 0.6B only.</li>
+      <li>Much of the first gain is the tool format being learned. Whether the model really reasons better is what the next stages have to show.</li>
+    </ul>
+  </section>
+
+  <nav class="next" aria-label="Projects"><a href="feature-availability.html">Feature Availability</a><a href="trough-vpn.html">Trough-VPN</a></nav>
+</main>
+
+<footer><div class="wide"><p>Source code private. Measurements and methods public. <a href="https://github.com/ArmanS201">github.com/ArmanS201</a><br>Contact: <a href="mailto:osmose.codons-2d@icloud.com">osmose.codons-2d@icloud.com</a> (an iCloud Hide My Email address)</p></div></footer>
+</body>
+</html>

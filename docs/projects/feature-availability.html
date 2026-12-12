@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Availability · Armand</title>
+<meta name="description" content="An iPhone and iPad app that answers, fast and correctly, whether an Apple feature is available in a country, a language and on your devices, built from Apple's own pages.">
+<meta name="color-scheme" content="light dark">
+<link rel="alternate" hreflang="fr" href="../fr/projects/feature-availability.html">
+<link rel="stylesheet" href="../style.css?v=2">
+<script src="../site.js"></script>
+</head>
+<body class="p-fa">
+<header class="bar"><div class="wide"><a class="me" href="../">Armand</a>
+<nav aria-label="Main"><a href="../#work">Work</a><a href="../#tests">Tests</a><a href="../#method">Method</a><a href="https://github.com/ArmanS201">GitHub</a><a class="lang" href="../fr/projects/feature-availability.html" hreflang="fr" lang="fr">FR</a></nav></div></header>
+
+<main class="text">
+  <div class="page-head stage bleed">
+    <a class="crumb" href="../#work">Work</a>
+    <h1>Feature Availability</h1>
+    <p class="lead">“Can I use Live Translation in Belgium, in French, on my iPad?” Apple does publish the answer, spread over long support pages and footnotes.
+      I didn’t want to wait forever for a half-wrong answer. This app answers fast and correctly, for your devices, with a link to Apple’s page.</p>
+    <p class="hero-stat grad">88.3<small>%</small></p>
+    <p class="hero-cap">of held-out questions get every right feature in the top ten, in 1.5 ms.</p>
+    <ul class="facts">
+      <li><b>Platforms</b> iPhone, iPad</li>
+      <li><b>Status</b> TestFlight since 28 Oct 2026</li>
+      <li><b>Built with</b> Claude</li>
+      <li><b>Stack</b> SwiftUI, Foundation Models, Core ML</li>
+    </ul>
+    <ul class="jump">
+      <li><a href="#why">Why</a></li>
+      <li><a href="#pipeline">How it works</a></li>
+      <li><a href="#search">Finding the right feature</a></li>
+      <li><a href="#agent">Never mislead</a></li>
+      <li><a href="#proof">Proof</a></li>
+      <li><a href="#back">Looking back</a></li>
+    </ul>
+  </div>
+
+  <div class="shots">
+    <figure><img src="../img/fa-answer.jpg" width="506" height="1100" alt="The app answering yes to a question about Live Translation, with the compatible devices and Apple's requirements" loading="lazy"></figure>
+    <figure><img src="../img/fa-category.jpg" width="506" height="1100" alt="The app listing Apple Intelligence features, counted for each device the user owns" loading="lazy"></figure>
+  </div>
+  <p class="note u-centre">Left: a yes or no, the devices it applies to, the requirements. Right: a whole category, per device the user owns. Screenshots in French, the app’s first language.</p>
+
+  <section id="why">
+    <h2>Why I started</h2>
+    <p>I was talking with someone who worked in the Apple world, now behind <a href="https://www.bricksdulac.swiss">Bricks Du Lac</a>, who had the idea. I knew how to build it, so I did.</p>
+    <p>It happened in two steps. First it was a module inside a more general app, and that app was bad. So I started again from scratch,
+      this time thinking first about how it would be used: who it’s for, how I use it, what I want it to show when I do.</p>
+    <p>For me, that means a quick, correct answer, with the details that matter, a link back to Apple’s page, and adapted to my devices.
+      I also wanted it for people who advise users of Apple products. For them, it had to be fast and fit the way they work.</p>
+  </section>
+
+  <section id="pipeline">
+    <h2>How it works</h2>
+    <p>“Is it available?” is really three questions: in this country, in this language, on this device? Apple publishes all of it,
+      but spread over long support pages, tables and footnotes, written to be read, not searched.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 640 300" role="img" aria-labelledby="pipe-t">
+        <title id="pipe-t">Apple's pages are read by a collector on the Mac, turned into a database and a search index, shipped in the app, where a search and an on-device agent answer the question.</title>
+        <text x="0" y="16" font-size="13" class="t2" font-weight="600">ON THE MAC, BEFORE SHIPPING</text>
+        <rect x="0" y="28" width="180" height="70" rx="12" class="box"/>
+        <text x="90" y="58" font-size="15" text-anchor="middle" font-weight="600">Apple’s pages</text>
+        <text x="90" y="78" font-size="12" text-anchor="middle" class="t2">prose, tables, footnotes</text>
+        <path d="M184 63 H222" class="line" marker-end="url(#ar)"/>
+        <rect x="226" y="28" width="180" height="70" rx="12" class="box"/>
+        <text x="316" y="58" font-size="15" text-anchor="middle" font-weight="600">Collector</text>
+        <text x="316" y="78" font-size="12" text-anchor="middle" class="t2">parse, map labels, quarantine</text>
+        <path d="M410 63 H448" class="line" marker-end="url(#ar)"/>
+        <rect x="452" y="28" width="188" height="70" rx="12" class="box"/>
+        <text x="546" y="58" font-size="15" text-anchor="middle" font-weight="600">Database + index</text>
+        <text x="546" y="78" font-size="12" text-anchor="middle" class="t2">rules, devices, questions</text>
+        <path d="M546 102 V150" class="line" marker-end="url(#ar)"/>
+        <text x="0" y="150" font-size="13" class="t2" font-weight="600">ON THE IPHONE</text>
+        <rect x="0" y="162" width="180" height="70" rx="12" class="box"/>
+        <text x="90" y="192" font-size="15" text-anchor="middle" font-weight="600">Your question</text>
+        <text x="90" y="212" font-size="12" text-anchor="middle" class="t2">typos, slang, two languages</text>
+        <path d="M184 197 H222" class="line" marker-end="url(#ar)"/>
+        <rect x="226" y="162" width="180" height="70" rx="12" class="hl"/>
+        <text x="316" y="192" font-size="15" text-anchor="middle" font-weight="600">Search + agent</text>
+        <text x="316" y="212" font-size="12" text-anchor="middle" class="t2">finds, filters, writes</text>
+        <path d="M452 197 H410" class="line" marker-end="url(#ar)"/>
+        <rect x="452" y="162" width="188" height="70" rx="12" class="box"/>
+        <text x="546" y="192" font-size="15" text-anchor="middle" font-weight="600">Data in the app</text>
+        <text x="546" y="212" font-size="12" text-anchor="middle" class="t2">shipped inside the app</text>
+        <path d="M316 236 V262" class="line" marker-end="url(#ar)"/>
+        <text x="316" y="290" font-size="15" text-anchor="middle" font-weight="600">One sentence, checked against the data</text>
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="t2"/></marker></defs>
+      </svg>
+      <figcaption>The heavy work happens once on the Mac. The phone only searches data it already has, which is why it’s fast.</figcaption>
+    </figure>
+    <p>A tool on the Mac reads Apple’s availability pages for iOS, macOS and watchOS: 24,885 country and language labels, footnotes turned into
+      requirements, and 263 device models from Apple’s pages and the device data that ships with Xcode. A label it can’t read is never guessed.
+      It goes into a <dfn>quarantine</dfn> list for me to look at.</p>
+    <details class="deeper">
+      <summary>Knowing when a feature appeared</summary>
+      <div><p>Apple’s pages only show the present. To date each feature, the collector reads old copies of the same pages from the Wayback
+        Machine and Common Crawl, and records the first version in which the feature shows up.</p></div>
+    </details>
+  </section>
+
+  <section id="search">
+    <h2>The most annoying part: finding the right feature</h2>
+    <p>What annoyed me most was the small model being dumb. It couldn’t find the right feature cards. I asked something, and it didn’t find what it should have looked for.
+      That’s what I had to solve first: something that searches and finds what I want.</p>
+    <p>The problem is that people don’t ask with Apple’s words. They write “translate calls”, “traduction appel”, with typos.
+      So for every feature, local language models write in advance the questions people would actually type, and a second model checks them.
+      A new question is compared with those questions, as well as with keywords and meaning.</p>
+    <p>Taking that idea out shows how much it does: without the pre-written questions, the share of questions that get every right feature in the top ten
+      (<dfn>recall@10</dfn>) falls from 88.3 % to 41.7 %.</p>
+    <p>A small Core ML classifier decides whether a question is about a feature at all, or should get a polite refusal.</p>
+  </section>
+
+  <section id="agent">
+    <h2>Never mislead</h2>
+    <p>I want to be as sure as possible that the answer is correct, and that nobody is misled by what’s on screen.
+      If you give bad advice, you lose trust: between the customer and the advisor, and between the advisor and the app.</p>
+    <p>On top of search, Apple’s on-device model (Foundation Models) gets two tools: search features, and filter by country, language and device. It writes the final sentence.
+      That sentence is checked against the database before it’s shown. If it says something the data doesn’t support, the app replaces it
+      with a sentence built straight from the data.</p>
+    <p>Only 48.3 % of the model’s sentences pass that check. The others are never shown: the user gets a plainer answer, not an invented one.
+      The agent still helps: it puts the right feature on screen more often than search alone (85 % against 75 %).</p>
+  </section>
+
+  <section id="proof" class="stage bleed">
+    <h2>Proof</h2>
+    <ul class="proof">
+      <li><b class="big">230</b>features, with 545 rules over 261 countries, 275 languages and 263 device models</li>
+      <li><b class="big">88.3 %</b>recall@10 on held-out questions, 1.5 ms per question</li>
+      <li><b class="big">85 %</b>right features shown with the agent, 75 % with search alone</li>
+    </ul>
+    <p>Two sets of questions: one to tune the search, one never looked at while tuning. All results are on the second
+      (60 questions: natural French, slang, typos, English).</p>
+
+    <h3>Search, held-out questions</h3>
+    <div class="table"><table>
+      <thead><tr><th>Variant</th><th class="num">Recall@10</th><th class="num">@1</th><th class="num">@3</th><th class="num">ms</th></tr></thead>
+      <tbody>
+        <tr class="key"><td>Shipped index</td><td class="num">88.3 %</td><td class="num">73.3 %</td><td class="num">85.0 %</td><td class="num">1.5</td></tr>
+        <tr><td>Without the pre-written questions</td><td class="num">41.7 %</td><td class="num">36.7 %</td><td class="num">40.0 %</td><td class="num">0.7</td></tr>
+        <tr><td>Without match types</td><td class="num">70.0 %</td><td class="num">58.3 %</td><td class="num">66.7 %</td><td class="num">1.4</td></tr>
+        <tr><td>Keywords only</td><td class="num">88.3 %</td><td class="num">53.3 %</td><td class="num">73.3 %</td><td class="num">0.9</td></tr>
+        <tr><td>Apple sentence embeddings only</td><td class="num">35.0 %</td><td class="num">13.3 %</td><td class="num">21.7 %</td><td class="num">3.4</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">@1 and @3: the right feature is first, or in the first three. Generated by <code>fa-collector evaluate --holdout</code>, data version 19, 27 October 2026.
+      Keywords alone find the features somewhere in the top ten, but put the right one first only 53 % of the time, against 73 % for the full index.</p>
+
+    <h3>Agent, held-out questions</h3>
+    <div class="table"><table>
+      <thead><tr><th>Measure</th><th class="num">With agent</th><th class="num">Search only</th></tr></thead>
+      <tbody>
+        <tr><td>All expected features on screen</td><td class="num">85.0 %</td><td class="num">75.0 %</td></tr>
+        <tr><td>First card is the right one</td><td class="num">65.0 %</td><td class="num">55.0 %</td></tr>
+        <tr><td>Model’s sentence passed the check</td><td class="num">48.3 %</td><td class="num">n/a</td></tr>
+        <tr><td>Seconds per question</td><td class="num">5.07</td><td class="num">0.04</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Generated by <code>fa-collector agent-evaluate --holdout</code>, 26 October 2026.</p>
+
+    <h3>Timeline</h3>
+    <ol class="steps">
+      <li><span class="d">26 Sep 2026</span><div><b>Starting again from scratch</b><p>Who it’s for and how it’s used, written down first, then the data, search and interface.</p></div></li>
+      <li><span class="d">3 Oct</span><div><b>Devices</b><p>263 device models with their OS versions, an answer for each device the user owns.</p></div></li>
+      <li><span class="d">27 Oct</span><div><b>Search that finds</b><p>Pre-written questions: held-out recall reaches 88 %.</p></div></li>
+      <li><span class="d">28 Oct</span><div><b>TestFlight</b><p>Internal beta, privacy policy published.</p></div></li>
+      <li><span class="d">Early Nov</span><div><b>0.3.0</b><p>Clearer, cleaner interface. Public beta on 8 November.</p></div></li>
+      <li><span class="d">13 Nov</span><div><b>0.3.1</b><p>Reporting a wrong answer from inside the app.</p></div></li>
+    </ol>
+  </section>
+
+  <section id="back">
+    <h2>Looking back</h2>
+    <p>The moment it clicked was version 0.3. I realized the app really worked: it found what I was looking for, the results were much more correct,
+      and the answers and the cards it found were clearly better. The interface also became much clearer, cleaner and prettier. I polished it all the way, and I’m happy with that.</p>
+    <p>I’m proud that I pushed through to the end and that I’m happy with the result, even though it took longer than planned.
+      It’s an app I find well made, that works, that answers correctly and that’s useful.</p>
+    <p>If I started again, I’d begin by knowing who will use it and what I want to happen in the app, instead of building something straight away.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul class="plain">
+      <li>60 held-out questions is a small set: one question is worth 1.7 points.</li>
+      <li>The refusal classifier costs recall: without it the same index reaches 96.7 %, because it refuses 10 % of real questions.</li>
+      <li>The database ships inside the app for now. Updating it without an app update is designed but not built.</li>
+      <li>The only data collected is a wrong-answer report, sent only if the user chooses to, through CloudKit.</li>
+    </ul>
+  </section>
+
+  <p class="note">Feature Availability is an independent app. It is not affiliated with, endorsed or sponsored by Apple Inc. Apple, iPhone, iPad, Apple Intelligence and the names of Apple features are trademarks of Apple Inc.</p>
+
+  <nav class="next" aria-label="Projects"><a href="llm-engines.html">LLM engines</a><a href="ai4iphone.html">AI4iPhone</a></nav>
+</main>
+
+<footer><div class="wide"><p>Source code private. Measurements and methods public. <a href="https://github.com/ArmanS201">github.com/ArmanS201</a><br>Contact: <a href="mailto:osmose.codons-2d@icloud.com">osmose.codons-2d@icloud.com</a> (an iCloud Hide My Email address)</p></div></footer>
+</body>
+</html>

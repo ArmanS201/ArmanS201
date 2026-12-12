@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moteurs LLM pour Apple silicon · Armand</title>
+<meta name="description" content="Faire tourner vite des modèles de langage ouverts sur un seul Mac, sans changer un mot de ce qu’ils écrivent. Qwen 4, Qwen 3.8 et Inkling 2 Mini.">
+<meta name="color-scheme" content="light dark">
+<link rel="alternate" hreflang="en" href="../../projects/llm-engines.html">
+<link rel="stylesheet" href="../../style.css?v=2">
+<script src="../../site.js"></script>
+</head>
+<body class="p-llm">
+<header class="bar"><div class="wide"><a class="me" href="../">Armand</a>
+<nav aria-label="Principal"><a href="../#work">Projets</a><a href="../#tests">Essais</a><a href="../#method">Méthode</a><a href="https://github.com/ArmanS201">GitHub</a><a class="lang" href="../../projects/llm-engines.html" hreflang="en" lang="en">EN</a></nav></div></header>
+
+<main class="text">
+  <div class="page-head stage bleed">
+    <a class="crumb" href="../#work">Projets</a>
+    <h1>Moteurs LLM pour Apple silicon</h1>
+    <p class="lead">J’ai l’impression qu’on peut mettre beaucoup plus d’intelligence dans un téléphone ou un ordinateur que ce qu’on en fait aujourd’hui.
+      Alors j’ai commencé à faire tourner vite des modèles ouverts sur mon Mac, sans changer ce qu’ils écrivent.</p>
+    <p class="hero-stat grad">×3,7</p>
+    <p class="hero-cap">plus rapide pour Qwen 4 avec 247 000 tokens de contexte : de 15,4 à 56,4 tokens par seconde, même texte.</p>
+    <ul class="facts">
+      <li><b>Machine</b> un Mac, M5 Pro, 64 Go</li>
+      <li><b>Modèles</b> Qwen 4 35B, Qwen 3.8 27B, Inkling 2 Mini</li>
+      <li><b>Avec</b> Claude</li>
+      <li><b>Outils</b> MLX, Metal, Python</li>
+    </ul>
+    <ul class="jump">
+      <li><a href="#why">Pourquoi</a></li>
+      <li><a href="#how">Comment je travaille</a></li>
+      <li><a href="#same">Même texte</a></li>
+      <li><a href="#qwen4">Qwen 4</a></li>
+      <li><a href="#proof">Preuves</a></li>
+      <li><a href="#qwen38">Qwen 3.8</a></li>
+      <li><a href="#inkling">Inkling 2 Mini</a></li>
+      <li><a href="#back">Avec le recul</a></li>
+    </ul>
+  </div>
+
+  <section id="why">
+    <h2>Pourquoi je l’ai commencé</h2>
+    <p>J’ai commencé en téléchargeant un petit modèle Qwen. Il fonctionnait pas mal, mais il était un peu débile. À ce moment-là, <a href="https://renaud-dekode.fr">Renaud Dekode</a> en parlait,
+      et dans sa communauté on discutait d’optimiser un modèle avec l’aide de Claude. Alors j’ai voulu tester. J’ai demandé à Claude si on pouvait en optimiser un,
+      il m’a expliqué ce qui était faisable et comment, et c’est comme ça que j’ai commencé.</p>
+    <p>Ensuite, Inkling 2 Mini est sorti. Je l’ai trouvé super intéressant : il tire plus d’intelligence de chaque joule que les autres modèles, parce qu’il fait passer chaque token
+      trois fois dans le milieu de ses couches pour réfléchir. J’ai trouvé ça assez dingue, donc je l’ai optimisé aussi.</p>
+    <p>Tout récemment, Qwen 4 est sorti, présenté comme l’équivalent de modèles bien plus gros, autour de 150 milliards de paramètres. Il fallait absolument que je le fasse tourner sur ma machine.
+      Mais il était lent, et à une vitesse correcte je peux m’en servir pour beaucoup plus de choses.</p>
+    <p>Ce que j’en fais : mon propre harnais, pour dépendre moins de Claude, et surtout moins de Claude Code.</p>
+  </section>
+
+  <section id="how">
+    <h2>Comment je travaille</h2>
+    <p>Tous mes projets sont principalement faits avec Claude, celui-ci aussi : Claude écrit l’essentiel du code et lance les mesures. Je ne peux pas dire que tout est fait par moi.</p>
+    <p>Ce qui compte pour moi, c’est de comprendre ce que je fais. Pas forcément chaque ligne de code, mais comment on fait, et réfléchir à mon idée.
+      Pour moi, savoir coder est moins important que savoir ce qu’on veut faire, et ce qui est faisable.</p>
+  </section>
+
+  <section id="same">
+    <h2>Une règle : le même texte</h2>
+    <p>Je ne veux pas que la qualité baisse ni que le modèle change. Je veux que ce soit le plus proche possible de ce qu’il aurait écrit sans optimisation.
+      Je veux l’optimiser, pas le modifier.</p>
+    <p>C’est plus dur qu’il n’y paraît. Un ordinateur n’additionne pas les nombres décimaux exactement : chaque addition arrondit un peu, et additionner les mêmes nombres dans un autre ordre
+      peut changer le dernier chiffre. Dans un modèle de langage, ce chiffre peut suffire à faire basculer le choix entre deux mots, et à partir de là le texte part ailleurs.
+      Chaque version plus rapide doit donc additionner exactement dans le même ordre que l’originale, et chaque sortie est comparée octet par octet avec la version lente.</p>
+  </section>
+
+  <section id="qwen4">
+    <h2>Qwen 4 35B : les longs documents</h2>
+    <p>Un modèle écrit un <dfn>token</dfn> à la fois (un morceau de mot). Pour choisir chacun, il regarde ce qu’il a déjà lu, gardé en mémoire dans le <dfn>cache KV</dfn>.
+      Plus il a lu, plus il écrit lentement. Sur une question courte, Qwen 4 écrivait environ <b>55 tokens par seconde</b>. Après avoir lu un code de 247 000 tokens, il tombait à <b>28,5</b>.
+      Et avec la « prédiction anticipée », censée accélérer, il descendait à <b>15,4</b>.</p>
+
+    <h3>Ne lire que ce qui compte</h3>
+    <p>Qwen 4 est conçu pour ne pas tout relire. Dans ses couches à longue portée, chaque nouveau token note rapidement tout le document par blocs de 4 tokens,
+      puis ne lit en détail que les 512 meilleurs blocs, un peu comme on consulte l’index d’un livre au lieu de le relire.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 640 210" role="img" aria-labelledby="blk-t">
+        <title id="blk-t">Un nouveau token note chaque bloc du document, puis ne lit que les blocs les mieux notés.</title>
+        <text x="0" y="18" font-size="14" font-weight="600">Tout ce qui a été lu, par blocs de 4 tokens</text>
+        <g id="blocks"></g>
+        <rect x="250" y="150" width="140" height="40" rx="10" class="hl"/>
+        <text x="320" y="175" font-size="14" text-anchor="middle" font-weight="600">Nouveau token</text>
+        <text x="0" y="205" font-size="12" class="t2">En surbrillance : les blocs lus en détail. En gris : notés, puis laissés de côté.</text>
+      </svg>
+      <figcaption>Noter chaque bloc coûte encore un peu plus quand le document grandit. La lecture en détail, non.</figcaption>
+    </figure>
+
+    <p>En théorie, la vitesse ne devait presque pas baisser avec la longueur. Dans les mesures, elle baissait toujours. On a cherché ce qui grandissait encore avec le document, et on a trouvé trois choses :</p>
+    <ol class="plain">
+      <li><b>Tous les blocs étaient encore chargés.</b> Les blocs écartés ne servaient pas au calcul, mais ils étaient quand même lus en mémoire, et sur un Mac, c’est déplacer les données qui coûte.
+        On a écrit un <dfn>kernel Metal</dfn> (un petit programme qui tourne sur la puce graphique) qui ne va chercher que les blocs choisis.</li>
+      <li><b>L’index était reconstruit à chaque token.</b> Toutes les notes étaient converties et copiées à chaque nouveau token. Elles vivent maintenant dans des tampons qui grandissent sur place.</li>
+      <li><b>Vérifier les prédictions recopiait toute la mémoire.</b> Voir plus bas.</li>
+    </ol>
+
+    <figure class="diagram" id="speed">
+      <div class="control">
+        <label for="ctx">Document déjà lu : <output id="ctx-out">247k tokens</output></label>
+        <input type="range" id="ctx" min="0" max="5" step="1" value="5" aria-describedby="ctx-hint">
+      </div>
+      <div class="bars" aria-live="polite">
+        <div class="row"><span>Avant, simple</span><div class="track"><div class="fill" data-k="b0"></div></div><span class="v" data-v="b0"></span></div>
+        <div class="row"><span>Après, simple</span><div class="track"><div class="fill after" data-k="a0"></div></div><span class="v" data-v="a0"></span></div>
+        <div class="row"><span>Avant, avec prédiction</span><div class="track"><div class="fill" data-k="b1"></div></div><span class="v" data-v="b1"></span></div>
+        <div class="row"><span>Après, avec prédiction</span><div class="track"><div class="fill after" data-k="a1"></div></div><span class="v" data-v="a1"></span></div>
+      </div>
+      <figcaption id="ctx-hint">Tokens écrits par seconde, Qwen 4 35B, requête de code, une mesure par valeur. Déplacez le curseur pour changer la longueur du document. Barres grises : avant ; barres bleues : après.</figcaption>
+    </figure>
+
+    <h3>La prédiction anticipée</h3>
+    <p>Le <dfn>décodage spéculatif</dfn> : un petit devineur intégré au modèle (<dfn>MTP</dfn>) propose quelques tokens, et le gros modèle les vérifie tous en une passe,
+      en gardant ceux qu’il aurait écrits lui-même. Trois bonnes devinettes coûtent à peu près une passe, et le texte reste celui du gros modèle.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 640 190" role="img" aria-labelledby="spec-t">
+        <title id="spec-t">Le devineur propose quatre tokens, le gros modèle les vérifie en une passe, en garde trois et écrit lui-même le quatrième.</title>
+        <text x="0" y="18" font-size="14" font-weight="600">1. Le devineur propose</text>
+        <g font-size="14">
+          <rect x="0" y="30" width="110" height="36" rx="8" class="box"/><text x="55" y="53" text-anchor="middle">return</text>
+          <rect x="120" y="30" width="110" height="36" rx="8" class="box"/><text x="175" y="53" text-anchor="middle">total</text>
+          <rect x="240" y="30" width="110" height="36" rx="8" class="box"/><text x="295" y="53" text-anchor="middle">/</text>
+          <rect x="360" y="30" width="110" height="36" rx="8" class="box"/><text x="415" y="53" text-anchor="middle">len</text>
+        </g>
+        <text x="0" y="100" font-size="14" font-weight="600">2. Le gros modèle vérifie les quatre en une passe</text>
+        <g font-size="14">
+          <rect x="0" y="112" width="110" height="36" rx="8" class="hl"/><text x="55" y="135" text-anchor="middle">return ✓</text>
+          <rect x="120" y="112" width="110" height="36" rx="8" class="hl"/><text x="175" y="135" text-anchor="middle">total ✓</text>
+          <rect x="240" y="112" width="110" height="36" rx="8" class="hl"/><text x="295" y="135" text-anchor="middle">/ ✓</text>
+          <rect x="360" y="112" width="110" height="36" rx="8" class="off"/><text x="415" y="135" text-anchor="middle" class="t2">len ✗</text>
+          <text x="490" y="135" font-size="14">écrit « count »</text>
+        </g>
+        <text x="0" y="180" font-size="12" class="t2">Quatre tokens pour à peu près le prix d’une passe.</text>
+      </svg>
+      <figcaption>Exemple illustratif. Ce sont les ✓ et ✗ qui décident ; la couleur ne fait que les répéter.</figcaption>
+    </figure>
+
+    <p>Sur les longs documents, ça ralentissait, et voici pourquoi. <dfn>MLX</dfn>, la bibliothèque d’apprentissage automatique d’Apple, enregistre les opérations d’abord et les calcule plus tard.
+      Pendant la vérification, le code gardait encore la mémoire pendant qu’on écrivait le token suivant dedans, alors MLX la recopiait en entier, sans rien dire :
+      <b>256 Mo par couche à 124k tokens</b>, à chaque vérification. Maintenant on écrit d’abord tous les tokens vérifiés, puis on calcule, et plus rien n’est recopié.</p>
+
+    <details class="deeper">
+      <summary>Comment le texte reste identique</summary>
+      <div>
+        <p>Avant tout travail de vitesse, il fallait que la prédiction soit exacte tout court : avec mlx-vlm d’origine, le texte avec prédiction s’écartait du texte sans prédiction après 2 532 tokens.
+          La cause était une course dans la première couche d’attention. On a corrigé ça en premier.</p>
+        <p>Notre kernel lit moins de blocs, il doit donc additionner exactement dans l’ordre de MLX. MLX découpe l’attention longue en sommes partielles : 128 jusqu’à 8 192 clés, puis 256, 512 et 1 024.
+          On a trouvé chaque frontière en testant des longueurs, et reproduit le même découpage.</p>
+        <p>Vérifications : le kernel face à celui de MLX sur 18 longueurs avec 3 entrées aléatoires chacune, <b>0 valeur différente</b>. Les kernels fusionnés, <b>0 valeur différente sur 108 millions</b>.
+          Au démarrage, le kernel se teste face à MLX et se désactive tout seul si une future version calcule autrement.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="proof" class="stage bleed">
+    <h2>Preuves</h2>
+    <ul class="proof">
+      <li><b class="big">28,5 → 44,0</b>tokens/s à 247k, décodage simple</li>
+      <li><b class="big">15,4 → 56,4</b>tokens/s à 247k, avec prédiction</li>
+      <li><b class="big">Identique</b>chaque sortie « après » comparée octet par octet avec la référence, jusqu’à 247k</li>
+    </ul>
+    <div class="table">
+      <table>
+        <thead><tr><th>Document lu</th><th class="num">Simple, avant</th><th class="num">Simple, après</th><th class="num">Prédiction, avant</th><th class="num">Prédiction, après</th></tr></thead>
+        <tbody>
+          <tr><td>47 tokens</td><td class="num">54,7</td><td class="num">inchangé</td><td class="num">79–87</td><td class="num">84,2</td></tr>
+          <tr><td>15k</td><td class="num">48,2</td><td class="num">50,0</td><td class="num">61,5</td><td class="num">72,1</td></tr>
+          <tr><td>31k</td><td class="num">46,6</td><td class="num">49,3</td><td class="num">52,8</td><td class="num">72,9</td></tr>
+          <tr><td>62k</td><td class="num">42,4</td><td class="num">48,1</td><td class="num">37,4</td><td class="num">67,2</td></tr>
+          <tr><td>124k</td><td class="num">36,3</td><td class="num">45,1</td><td class="num">25,6</td><td class="num">61,7</td></tr>
+          <tr class="key"><td>247k</td><td class="num">28,5</td><td class="num">44,0</td><td class="num">15,4</td><td class="num">56,4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Qwen 4 35B, tokens écrits par seconde, requête de code, jusqu’à 300 tokens générés, une mesure par case. Source : compte rendu <code>docs/07-attention-long-contexte.md</code>, 6 décembre 2026. Point de départ (mlx-vlm 0.8.3 d’origine) : <code>docs/01-mesures.md</code>.</p>
+
+    <h3>Chronologie</h3>
+    <ol class="steps">
+      <li><span class="d">Oct. 2026</span><div><b>Qwen 3.8 27B</b><p>Mémoire compressée, de 2,6 à 5,2 fois plus rapide que LM Studio.</p></div></li>
+      <li><span class="d">24 nov.</span><div><b>Inkling 2 Mini</b><p>Trois conversations en parallèle, près de la limite physique de la machine.</p></div></li>
+      <li><span class="d">5 déc.</span><div><b>Qwen 4 : l’exactitude d’abord</b><p>La prédiction changeait le texte au-delà de 2 532 tokens. Corrigé avant tout travail de vitesse.</p></div></li>
+      <li><span class="d">6 déc.</span><div><b>Qwen 4 : les longs documents</b><p>Les trois coûts qui grandissaient avec la longueur supprimés. 247k : de 15,4 à 56,4 tokens/s.</p></div></li>
+    </ol>
+  </section>
+
+  <section id="qwen38">
+    <h2>Qwen 3.8 27B : rapide, mais trop bavard</h2>
+    <p>Face à LM Studio sur le même modèle et les mêmes requêtes : <b>de 2,6 à 5,2 fois plus rapide</b> de 8k à 128k tokens, et environ <b>510k tokens dans 40 Go</b>,
+      là où LM Studio remplissait les 64 Go du Mac vers 256k. L’astuce : stocker la mémoire avec moins de bits (8 par nombre pour les clés, 4 pour les valeurs), après avoir mélangé les nombres
+      pour que quelques valeurs extrêmes ne gâchent pas l’arrondi. Contrairement à Qwen 4, ce n’est pas exactement identique, donc la qualité doit être mesurée.</p>
+    <p>C’est là que je me suis le plus énervé. Le moteur était fini, beaucoup plus rapide, et le modèle restait lent à répondre. Il réfléchissait beaucoup trop, et je n’arrivais pas à régler ça.
+      Au final, je me suis rendu compte que le problème venait du modèle lui-même : il est très verbeux. J’avais optimisé un modèle que je trouvais inutilisable.</p>
+
+    <details class="deeper">
+      <summary>Mesures et détails</summary>
+      <div>
+        <div class="table"><table>
+          <thead><tr><th>Contexte</th><th class="num">LM Studio</th><th class="num">Mon moteur (code / prose)</th><th class="num">Mémoire</th></tr></thead>
+          <tbody>
+            <tr><td>8k</td><td class="num">17,5</td><td class="num">44,9 / 59,9</td><td class="num">18,8 Go</td></tr>
+            <tr><td>32k</td><td class="num">15,6</td><td class="num">47,3 / 50,0</td><td class="num">19,5 Go</td></tr>
+            <tr><td>64k</td><td class="num">13,8</td><td class="num">70,7 / 52,6</td><td class="num">20,4 Go</td></tr>
+            <tr><td>128k</td><td class="num">11,3</td><td class="num">58,7 / 43,6</td><td class="num">23,2 Go</td></tr>
+            <tr><td>256k</td><td class="num">arrêté, 7 % de mémoire libre</td><td class="num">24,7 / 40,0</td><td class="num">28,8 Go</td></tr>
+            <tr><td>510k</td><td class="num">au-delà de sa limite</td><td class="num">34,9 / 27,2</td><td class="num">40,1 Go</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">Tokens par seconde. Source : <code>LISEZMOI.md</code> et <code>docs/07-mesures.md</code>, octobre 2026.</p>
+        <ul class="plain">
+          <li>La compression de la mémoire, c’est TurboQuant : une rotation fixe (transformée de Hadamard) avant l’arrondi.</li>
+          <li>Des kernels Metal pour les unités matricielles du M5. Vérifier 5 tokens prédits : 12,9 ms avec MLX d’origine, 3,4 ms avec notre kernel, 1,9 ms sur le cache compressé.</li>
+          <li>21 correctifs appliqués en mémoire à mlx-vlm 0.7.8, aucun fichier de la bibliothèque modifié. L’un corrigeait une fuite qui gardait en vie la mémoire de chaque requête (18, puis 45 Go en une session).</li>
+          <li>Mis à la retraite en décembre 2026 au profit de Qwen 4.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <section id="inkling">
+    <h2>Inkling 2 Mini : trois conversations à la fois</h2>
+    <p>Trois conversations en parallèle (une principale, deux sous-agents), jusqu’à 524k tokens chacune. Réécrire du code à 64k tokens : <b>63 tokens/s</b>.
+      Trois agents à 256k chacun tiennent dans <b>37,2 Go</b>. Trois faits cachés à 10, 50 et 90 % d’un document de 500k tokens : 3 retrouvés sur 3.</p>
+    <p>Ici, on a calculé la limite avant d’optimiser. Chaque token demande de lire 2 Go de poids, et la mémoire du Mac débite environ 280 Go/s :
+      avec trois agents, le plafond est autour de 25 tokens/s chacun en prose. On a mesuré près de ce plafond, donc on s’est arrêtés là.</p>
+
+    <details class="deeper">
+      <summary>Mesures et détails</summary>
+      <div>
+        <div class="table"><table>
+          <thead><tr><th>Passe d’attention complète à 256k</th><th class="num">Cache 8 bits, ancien kernel</th><th class="num">Cache compressé, nouveau kernel</th></tr></thead>
+          <tbody>
+            <tr><td>1 token</td><td class="num">2,9 ms</td><td class="num">2,4 ms</td></tr>
+            <tr><td>4 tokens vérifiés</td><td class="num">9,1 ms</td><td class="num">2,7 ms</td></tr>
+            <tr><td>8 tokens vérifiés</td><td class="num">17,4 ms</td><td class="num">3,8 ms</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">Source : <code>docs/02-resultats.md</code>, 24 novembre 2026. Qualité vérifiée face au modèle officiel en pleine précision (divergence KL). Comparaison LM Studio : 23 à 26 tokens/s, mesurés jusqu’à 44k sur d’autres textes.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="back">
+    <h2>Avec le recul</h2>
+    <p>Je n’ai pas vraiment eu de moment où je me suis dit « ça y est, ça marche ». Mais c’est beaucoup plus optimisé maintenant, et on utilise bien plus les ressources disponibles dans la machine. Et ça, c’est cool.</p>
+    <p>Je ne changerais pas grand-chose. Le projet est allé directement à la tâche dès le début.</p>
+    <p>Ce qu’il me reste à vérifier : que Qwen 4 ne tombe pas dans le même piège que Qwen 3.8, et ne consomme pas des tokens de réflexion pour rien. Je veux surtout qu’il soit efficace.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limites</h2>
+    <ul class="plain">
+      <li>La plupart des cases sont une seule mesure. Le GPU était parfois partagé pendant les mesures, ce que les comptes rendus signalent (2 à 4 tokens/s de bruit).</li>
+      <li>Les longues requêtes sont en partie synthétiques : elles mesurent la vitesse de lecture, pas la compréhension.</li>
+      <li>Qwen 4 : 512k tokens pas remesurés après les derniers changements. Les mêmes accélérations via le serveur HTTP sont écrites mais pas encore mesurées.</li>
+      <li>Mémoire de Qwen 4 à 247k : 49 Go avec la table de recherche n-gram en RAM, 36 Go avec elle sur le SSD.</li>
+    </ul>
+  </section>
+
+  <nav class="next" aria-label="Projets"><a href="../">Tous les projets</a><a href="feature-availability.html">Feature Availability</a></nav>
+</main>
+
+<footer><div class="wide"><p>Code source privé. Mesures et méthodes publiques. <a href="https://github.com/ArmanS201">github.com/ArmanS201</a><br>Me contacter : <a href="mailto:osmose.codons-2d@icloud.com">osmose.codons-2d@icloud.com</a> (adresse masquée par la fonction iCloud « Masquer mon adresse e-mail »)</p></div></footer>
+
+<script src="llm-engines.js"></script>
+</body>
+</html>
