@@ -7,16 +7,16 @@
 <meta name="description" content="A small model that knows little, reasons well and looks up the rest with tools, on an iPhone. Measurements on an iPhone 16, and a small model trained to search.">
 <meta name="color-scheme" content="light dark">
 <link rel="alternate" hreflang="fr" href="../fr/projects/ai4iphone.html">
-<link rel="stylesheet" href="../style.css?v=3">
-<script src="../site.js"></script>
+<link rel="stylesheet" href="../style.css?v=5">
+<script src="../site.js?v=5"></script>
 </head>
 <body class="p-ai">
 <header class="bar"><div class="wide"><a class="me" href="../">Armand</a>
-<nav aria-label="Main"><a href="../#work">Work</a><a href="../#tests">Tests</a><a href="../#method">Method</a><a href="https://github.com/ArmanS201">GitHub</a><a class="lang" href="../fr/projects/ai4iphone.html" hreflang="fr" lang="fr">FR</a></nav></div></header>
+<nav aria-label="Main"><a href="../#work">Projects</a><a href="../#method">Method</a><a href="https://github.com/ArmanS201">GitHub</a><a class="lang" href="../fr/projects/ai4iphone.html" hreflang="fr" lang="fr">FR</a></nav></div></header>
 
 <main class="text">
   <div class="page-head stage bleed">
-    <a class="crumb" href="../#work">Work</a>
+    <a class="crumb" href="../#work">Projects</a>
     <h1>AI4iPhone</h1>
     <p class="lead">I’m always looking for ways to use the power of iPhones and other small devices for AI.
       My bet: a model that knows little, reasons well, and looks up the rest with tools.</p>
@@ -138,7 +138,7 @@
     <p>Then the ceiling. On the held-out benchmark the 0.8B stayed around 50 % in both families, far from 80, and a 4B model with no training at all already did better.
       So the student changed: Qwen3.5 2B, trained on the same kind of traces. Compressed to 6 bits (1.5 GB) it keeps its full-precision score; at 4 bits it loses 14 to 16 points, so 4 bits was dropped.</p>
     <p>Calculation and logic now pass the target: <b>81 %</b>. Investigations reach 65 %, and <b>76 %</b> when the search ranks passages differently and the model gets 20 turns instead of 12,
-      a setting not yet made the default.</p>
+      a setting adopted on 11 December.</p>
     <p>It’s still in progress: investigations are 4 points short, and the 2B hasn’t run on the phone yet.</p>
   </section>
 
@@ -177,7 +177,7 @@
         <tr><td>6 bits, new search setting and 20 turns (3 runs)</td><td class="num">81.0 %</td><td class="num">76.0 %</td></tr>
       </tbody>
     </table></div>
-    <p class="note">8 to 11 December 2026. The new setting gains +11.0 ± 3.2 points on investigations, compared task by task, with no change on calculation; it is not yet the default.
+    <p class="note">8 to 11 December 2026. The new setting gains +11.0 ± 3.2 points on investigations, compared task by task, with no change on calculation; it has been the default since 11 December.
       GSM8K: 559 of 1,319 (42.4 %), above the 395 threshold; the untrained 2B was not measured on it. For comparison, a 4B model with no training: 94 % and 60 % (1 run).
       Not measured yet: speed and memory on the iPhone. Source: <code>docs/plans/2026-11-18-etape-2b-boost.md</code>.</p>
 
@@ -190,7 +190,8 @@
       <li><span class="d">4 Dec</span><div><b>The teacher takes over</b><p>Investigations 22.8 to 47.2 out of 100.</p></div></li>
       <li><span class="d">7 Dec</span><div><b>The ceiling</b><p>On the held-out benchmark, the 0.8B stays around 50 % in both families.</p></div></li>
       <li><span class="d">8–9 Dec</span><div><b>A bigger student</b><p>Qwen3.5 2B, trained, kept at 6 bits (1.5 GB). Calculation and logic 81 %.</p></div></li>
-      <li><span class="d">10–11 Dec</span><div><b>Search setting</b><p>Investigations 65 to 76 %. Other attempts (another training round, a different teacher) not kept.</p></div></li>
+      <li><span class="d">10–11 Dec</span><div><b>Search setting</b><p>Investigations 65 to 76 %, setting adopted. Other attempts (another training round, a different teacher) not kept.</p></div></li>
+      <li><span class="d">16–20 Dec</span><div><b>Two attempts not kept</b><p>A new training run on 1,691 new questions written by the teacher, many of which need two pages read: no gain. Having the program open the pages instead of the model: worse (57 % against 61 % on a validation set), the model gets lost in too much text.</p></div></li>
     </ol>
   </section>
 
@@ -207,7 +208,7 @@
   <section id="limits">
     <h2>Limits</h2>
     <ul class="plain">
-      <li>The target is 80 % per family. Calculation and logic pass it; investigations are at 76 % with a setting not yet adopted, 65 % without.</li>
+      <li>The target is 80 % per family. Calculation and logic pass it; investigations are at 76 %, 4 points short.</li>
       <li>The 2B model has not run on the iPhone yet: its speed and memory there are unknown. Step 1 measured the 0.6B only.</li>
       <li>Much of the first gain is the tool format being learned. Whether the model really reasons better is what the next stages have to show.</li>
     </ul>

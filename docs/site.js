@@ -20,6 +20,29 @@ var ANIM_KEY = 'seen:' + location.pathname, ANIMATE = true;
   }
 })();
 
+// Visit counter (see SPEC-compteur.md in the armans11.ch project). A visit is an arrival from outside:
+// a real page load (not a reload, not back/forward) whose referrer is not this site. Nothing is stored
+// on the visitor. The server's Referrer-Policy is same-origin, so a click between pages of the site
+// carries this site as referrer and is not counted. Failures are ignored: the page never waits for it.
+var VISITE = null;
+function compterVisite() {
+  try {
+    if (VISITE) return VISITE;
+    // A page the browser loads ahead of time (prerender) only counts once it is really shown.
+    if (document.prerendering) {
+      document.addEventListener('prerenderingchange', compterVisite, { once: true });
+      return null;
+    }
+    var nav = performance.getEntriesByType('navigation')[0];
+    if (!nav || nav.type !== 'navigate' || !window.fetch) return null;
+    if (document.referrer) {
+      try { if (new URL(document.referrer).origin === location.origin) return null; } catch (e) {}
+    }
+    VISITE = fetch('/api/visite', { method: 'POST', keepalive: true, credentials: 'omit' }).catch(function () {});
+    return VISITE;
+  } catch (e) { return null; }
+}
+
 // Language: follow the device language on first visit; a click on EN or FR is remembered and wins.
 // Each page declares its other version with <link rel="alternate" hreflang> placed before this script.
 (function () {
@@ -38,7 +61,10 @@ var ANIM_KEY = 'seen:' + location.pathname, ANIMATE = true;
       if (alt) {
         // Leaving for the other language: show nothing of this page on the way out.
         document.documentElement.style.visibility = 'hidden';
+        // Count the arrival here: the page we leave for will see this site as its referrer.
+        compterVisite();
         location.replace(alt.href + location.hash);
+        return;
       }
     }
   } catch (e) {}
@@ -47,13 +73,35 @@ var ANIM_KEY = 'seen:' + location.pathname, ANIMATE = true;
     if (a) try { localStorage.setItem('lang', a.getAttribute('hreflang')); } catch (_) {}
   });
 })();
+compterVisite();
+
+// Home page footer: "N visits since <date>". Hidden until the number arrives; stays hidden if the counter is down.
+document.addEventListener('DOMContentLoaded', function () {
+  var ligne = document.querySelector('.visites');
+  if (!ligne || !window.fetch) return;
+  var fr = document.documentElement.lang === 'fr';
+  Promise.resolve(VISITE).then(function () {
+    return fetch('/api/visites', { credentials: 'omit', cache: 'no-store' });
+  }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d || typeof d.visites !== 'number' || !/^\d{4}-\d{2}-\d{2}$/.test(d.depuis)) return;
+    var p = d.depuis.split('-'), jour = new Date(+p[0], +p[1] - 1, +p[2]);
+    var date = jour.toLocaleDateString(fr ? 'fr-FR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+    if (fr && jour.getDate() === 1) date = date.replace(/^1 /, '1er ');
+    var n = d.visites.toLocaleString(fr ? 'fr-FR' : 'en-US');
+    ligne.textContent = fr
+      ? n + (d.visites < 2 ? ' visite' : ' visites') + ' depuis le ' + date + ' \u00b7 comptage anonyme, sans cookie ni adresse IP enregistr\u00e9e'
+      : n + (d.visites === 1 ? ' visit' : ' visits') + ' since ' + date + ' \u00b7 anonymous count, no cookies, no IP address recorded';
+    ligne.hidden = false;
+  }).catch(function () {});
+});
 
 document.addEventListener('DOMContentLoaded', function () {
   try { sessionStorage.setItem(ANIM_KEY, '1'); } catch (e) {}
   var calm = !ANIMATE;
   var groups = [
     '.hero > *', '.page-head > *', '.numbers > .number', '.projects > .project', '.rules > div',
-    '.proof > li', '.steps > li', '.shots > figure', '.ladder > li', '.giant-grid > .giant', '.band .wide > div'
+    '.proof > li', '.steps > li', '.shots > figure', '.ladder > li', '.giant-grid > .giant', '.band .wide > div > :not(.preuve)',
+    '.preuve > *', '.news .head', '.news li', '.method h2', '.prose > p'
   ];
   var singles = 'section > h2, section > h3, section > p, section > ol, section > ul.plain, figure.diagram, .idea, details.deeper, .table';
   var items = [];
@@ -76,15 +124,21 @@ document.addEventListener('DOMContentLoaded', function () {
   // Large numbers arrive from a blur; the main title arrives word by word.
   items.forEach(function (el) { if (el.matches('.hero-stat, .giant, .band .big, .number')) el.classList.add('zoom'); });
   document.querySelectorAll('h1.split, .page-head h1').forEach(function (h) {
-    var i = 0, mots = h.textContent.trim().split(/(\s+)/);
-    // construit les mots un par un (pas d'attribut style : la politique de securite du site les refuse)
-    h.textContent = '';
-    mots.forEach(function (w) {
-      if (/^\s+$/.test(w)) { h.appendChild(document.createTextNode(w)); return; }
-      var sp = document.createElement('span');
-      sp.className = 'word'; sp.textContent = w;
-      sp.style.setProperty('--w', (120 + i++ * 90) + 'ms');
-      h.appendChild(sp);
+    var i = 0;
+    // construit les mots un par un, en gardant les retours a la ligne <br>
+    // (pas d'attribut style : la politique de securite du site les refuse)
+    Array.prototype.slice.call(h.childNodes).forEach(function (n) {
+      if (n.nodeType !== 3) return;
+      var frag = document.createDocumentFragment();
+      n.nodeValue.split(/(\s+)/).forEach(function (w) {
+        if (!w) return;
+        if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+        var sp = document.createElement('span');
+        sp.className = 'word'; sp.textContent = w;
+        sp.style.setProperty('--w', (120 + i++ * 90) + 'ms');
+        frag.appendChild(sp);
+      });
+      h.replaceChild(frag, n);
     });
     var idx = items.indexOf(h); if (idx >= 0) items.splice(idx, 1);
     requestAnimationFrame(function () { requestAnimationFrame(function () { h.classList.add('words-in'); }); });
@@ -112,7 +166,8 @@ document.addEventListener('DOMContentLoaded', function () {
       var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) {
         var node = walker.currentNode, text = node.nodeValue;
-        if (/\d/.test(text)) el._parts.push({ node: node, text: text });
+        // « sur 10 » / « in 10 » ne compte pas : seul le premier nombre part de zéro
+        if (/\d/.test(text) && !(node.parentNode.closest && node.parentNode.closest('.keep'))) el._parts.push({ node: node, text: text });
       }
     }
     if (!el._parts.length) return;
