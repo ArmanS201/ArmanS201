@@ -1,6 +1,7 @@
-### Hi, I'm Armand
-
-**Big things. Small machines.** Apps and AI that run on your Mac and your iPhone.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
+  <img alt="Hi, I'm Armand. Big things. Small machines. Apps and AI that run on your Mac and your iPhone." src="assets/header-light.svg" width="100%">
+</picture>
 
 Each project is explained simply on **[armans11.ch](https://armans11.ch/)**, with where it stands
 and how every number was measured. The short version:
