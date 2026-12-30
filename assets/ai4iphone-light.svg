@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 415 258" width="415" height="258" role="img" aria-labelledby="t">
+<title id="t">AI4iPhone (In development). A local LLM on your iPhone that’s (a bit) useful? 8 in 10 maths and logic problems solved. Before its training: 1 in 10</title>
+<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="26" y1="0" x2="230" y2="0"><stop stop-color="#946200"/><stop offset="1" stop-color="#b54708"/></linearGradient></defs>
+<style>text{font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif}.r{opacity:0;animation:m .9s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--d,0s)}@keyframes m{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.r{animation:none;opacity:1}}</style>
+<rect x=".5" y=".5" width="414" height="249" rx="24" fill="#f5f5f7"/>
+<g class="r" style="--d:0.3s">
+<text x="26" y="41" font-size="15" font-weight="600" fill="url(#g)">AI4iPhone</text>
+<text x="389" y="41" font-size="13" text-anchor="end" fill="#6e6e73">In development</text>
+<text x="26" y="80" font-size="23" font-weight="700" letter-spacing="-.5" fill="#1d1d1f">A local LLM on your iPhone</text>
+<text x="26" y="108" font-size="23" font-weight="700" letter-spacing="-.5" fill="#1d1d1f">that’s (a bit) useful?</text>
+<path d="M26 141.5H389" stroke="#d9d9de"/>
+<text x="26" y="187" font-size="34" font-weight="700" letter-spacing="-1" fill="url(#g)">8 in 10</text>
+<text x="26" y="211" font-size="14" fill="#6e6e73">maths and logic problems solved.</text>
+<text x="26" y="229" font-size="14" fill="#6e6e73">Before its training: 1 in 10</text>
+</g>
+</svg>

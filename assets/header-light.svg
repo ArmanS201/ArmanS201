@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 336" width="1200" height="336" role="img" aria-labelledby="t">
+<title id="t">Hi, I'm Armand. Big things. Small machines. Here, we try to make useful things... well, I hope so!</title>
+<style>text{font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif}.r{opacity:0;animation:m .9s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--d,0s)}@keyframes m{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.r{animation:none;opacity:1}}</style>
+<text class="r" x="4" y="40" font-size="24" font-weight="600" fill="#6e6e73">Hi, I’m Armand</text>
+<text class="r" style="--d:.15s" x="0" y="146" font-size="96" font-weight="700" letter-spacing="-3.5" fill="#1d1d1f">Big things.</text>
+<text class="r" style="--d:.3s" x="0" y="244" font-size="96" font-weight="700" letter-spacing="-3.5" fill="#6e6e73">Small machines.</text>
+<text class="r" style="--d:.5s" x="4" y="302" font-size="28" fill="#6e6e73">Here, we try to make useful things... well, I hope so! 👀</text>
+</svg>
